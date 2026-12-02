@@ -14,8 +14,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
-import { Sidebar } from '../../components/Sidebar';
-import { Header } from '../../components/Header';
 import { Icon } from '../../components/Icon';
 import { useAuth } from '../../lib/AuthContext';
 import { auth } from '../../firebase';
@@ -28,6 +26,7 @@ import { loadSqlWasm } from './loadSqlJs';
 // Inlined into this lazy chunk (no separate worker file), so a build without
 // VITE_EXPERIMENTAL=on emits nothing for it.
 import InsightsWorker from './insights.worker?worker&inline';
+import './insights.css';
 
 /** Time one editor query may run before its worker is stopped and rebuilt. */
 const EDITOR_TIMEOUT_MS = 5_000;
@@ -52,7 +51,7 @@ function errorText(e: unknown): string {
 const ClipNote: React.FC<{ result: LimitedResult }> = ({ result }) => {
   if (!result.clippedTotal && result.clippedCells === 0) return null;
   return (
-    <p className="text-xs text-amber-200/90 mb-2" data-testid="sql-result-truncated">
+    <p className="ins-clip" data-testid="sql-result-truncated">
       {result.clippedTotal &&
         `Truncated: results are limited to ${RESULT_CHARS.toLocaleString()} characters, so only the first ${result.rows.length.toLocaleString()} row${result.rows.length === 1 ? '' : 's'} are shown. `}
       {result.clippedCells > 0 &&
@@ -61,36 +60,37 @@ const ClipNote: React.FC<{ result: LimitedResult }> = ({ result }) => {
   );
 };
 
-const ResultTable: React.FC<{ result: LimitedResult; maxHeight?: string }> = ({ result, maxHeight = 'max-h-[420px]' }) => {
+const ResultTable: React.FC<{ result: LimitedResult; maxHeight?: number }> = ({
+  result,
+  maxHeight = 420,
+}) => {
   if (result.rows.length === 0) {
-    return <p className="text-sm text-slate-400">No rows.</p>;
+    return <p className="muted">No rows.</p>;
   }
   return (
-    <div className={`overflow-auto custom-scrollbar ${maxHeight} rounded-xl border border-white/10`}>
-      <table className="min-w-full text-sm">
-        <thead className="sticky top-0 bg-background-dark/95 backdrop-blur border-b border-white/10">
-          <tr className="text-left">
+    <div className="tbl-wrap ins-table-wrap" style={{ maxHeight }}>
+      <table className="tbl ins-table">
+        <thead>
+          <tr>
             {result.columns.map((c, i) => (
-              <th key={i} className="p-2.5 text-xs font-extrabold text-slate-400 uppercase tracking-wider whitespace-nowrap">
-                {c}
-              </th>
+              <th key={i}>{c}</th>
             ))}
           </tr>
         </thead>
         <tbody>
           {result.rows.map((row, i) => (
-            <tr key={i} className="border-b border-white/5 hover:bg-white/5">
+            <tr key={i}>
               {row.map((v, j) => {
                 if (v === null) {
                   return (
-                    <td key={j} className="p-2.5 text-slate-300 align-top">
-                      <span className="text-slate-600">—</span>
+                    <td key={j}>
+                      <span className="muted">—</span>
                     </td>
                   );
                 }
                 const d = cellDisplay(v);
                 return (
-                  <td key={j} title={d.title} className="p-2.5 text-slate-300 align-top [overflow-wrap:anywhere] max-w-[32rem]">
+                  <td key={j} title={d.title}>
                     {d.text}
                   </td>
                 );
@@ -108,10 +108,10 @@ const BarView: React.FC<{ result: LimitedResult }> = ({ result }) => {
     label: r[0] === null ? '(none)' : cellDisplay(r[0], 60).text,
     value: Number(r[1]) || 0,
   }));
-  if (data.length === 0) return <p className="text-sm text-slate-400">No rows.</p>;
+  if (data.length === 0) return <p className="muted">No rows.</p>;
   const height = Math.max(140, data.length * 30 + 20);
   return (
-    <div style={{ height }} className="w-full">
+    <div style={{ height }} className="ins-chart">
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={data} layout="vertical" margin={{ top: 0, right: 16, left: 0, bottom: 0 }}>
           <XAxis type="number" hide />
@@ -122,17 +122,22 @@ const BarView: React.FC<{ result: LimitedResult }> = ({ result }) => {
             axisLine={false}
             tickLine={false}
             interval={0}
-            tick={{ fill: '#94a3b8', fontSize: 11 }}
-            tickFormatter={(v: string) => (v.length > 18 ? `${v.slice(0, 17)}…` : v)}
+            tick={{ fill: 'var(--muted)', fontSize: 11 }}
+            // Short enough for one line in the 130 px axis (longer names wrapped onto two cramped lines).
+            tickFormatter={(v: string) => (v.length > 15 ? `${v.slice(0, 14)}…` : v)}
           />
           <Tooltip
-            cursor={{ fill: 'rgba(255,255,255,0.04)' }}
-            contentStyle={{ background: '#101622', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 8 }}
-            labelStyle={{ color: '#e2e8f0' }}
-            itemStyle={{ color: '#93c5fd' }}
+            cursor={{ fill: 'var(--surface-2)' }}
+            contentStyle={{
+              background: 'var(--surface)',
+              border: '1px solid var(--border)',
+              borderRadius: 6,
+            }}
+            labelStyle={{ color: 'var(--text)' }}
+            itemStyle={{ color: 'var(--accent-text)' }}
             formatter={(v: number) => [v.toLocaleString(), result.columns[1] ?? 'value']}
           />
-          <Bar dataKey="value" fill="#135bec" radius={[0, 4, 4, 0]} />
+          <Bar dataKey="value" fill="var(--accent)" radius={[0, 4, 4, 0]} />
         </BarChart>
       </ResponsiveContainer>
     </div>
@@ -144,55 +149,46 @@ const CardView: React.FC<{
   outcome: Outcome | undefined;
   onRunInEditor: (card: InsightCard) => void;
 }> = ({ card, outcome, onRunInEditor }) => (
-  <section
-    data-card={card.id}
-    className="glass-panel rounded-xl bento-card p-4 md:p-6 flex flex-col gap-3 min-w-0"
-  >
-    <div className="flex items-start justify-between gap-3">
-      <div className="min-w-0">
-        <h4 className="text-lg font-bold text-white">{card.title}</h4>
-        <p className="text-sm text-slate-400">{card.about}</p>
+  <section data-card={card.id} className="panel ins-card">
+    <div className="panel-h ins-card-h">
+      <div className="ins-heading-copy">
+        <h4>{card.title}</h4>
+        <p className="hint">{card.about}</p>
       </div>
-      <button
-        onClick={() => onRunInEditor(card)}
-        className="shrink-0 bg-white/5 hover:bg-white/10 text-slate-200 text-sm font-bold py-2 px-3 rounded-lg flex items-center gap-1.5 whitespace-nowrap border border-white/10 transition-all active:scale-[0.98]"
-      >
-        <Icon name="code" className="text-base" />
+      <button onClick={() => onRunInEditor(card)} className="btn sm ins-action">
+        <Icon name="pencil" />
         <span>Run in editor</span>
       </button>
     </div>
 
-    {!outcome ? (
-      <p className="text-sm text-slate-400">Running…</p>
-    ) : outcome.error !== undefined || !outcome.result ? (
-      <p
-        data-stopped={outcome.stopped ? 'true' : 'false'}
-        className="text-sm text-red-200 bg-red-500/10 border border-red-500/20 rounded-lg p-3"
-      >
-        {outcome.error}
-      </p>
-    ) : card.view === 'bar' ? (
-      <BarView result={outcome.result} />
-    ) : (
-      <>
-        <ClipNote result={outcome.result} />
-        <ResultTable result={outcome.result} maxHeight="max-h-[300px]" />
-      </>
-    )}
+    <div className="panel-b ins-card-body">
+      {!outcome ? (
+        <p className="muted">Running…</p>
+      ) : outcome.error !== undefined || !outcome.result ? (
+        <p data-card-error data-stopped={outcome.stopped ? 'true' : 'false'} className="err ins-error">
+          {outcome.error}
+        </p>
+      ) : card.view === 'bar' ? (
+        <BarView result={outcome.result} />
+      ) : (
+        <div className="ins-card-result">
+          <ClipNote result={outcome.result} />
+          <ResultTable result={outcome.result} maxHeight={300} />
+        </div>
+      )}
 
-    <details className="text-sm">
-      <summary className="cursor-pointer text-slate-400 hover:text-slate-200 select-none">
-        Show SQL{outcome?.result ? ` · ${outcome.result.ms.toFixed(1)} ms` : ''}
-      </summary>
-      <pre className="mt-2 p-3 rounded-lg bg-black/30 border border-white/10 text-xs text-slate-300 overflow-x-auto custom-scrollbar whitespace-pre">
-        {card.sql}
-      </pre>
-    </details>
+      <details className="ins-sql">
+        <summary>
+          <Icon name="chev" className="chev" />
+          Show SQL{outcome?.result ? ` · ${outcome.result.ms.toFixed(1)} ms` : ''}
+        </summary>
+        <pre className="mono ins-sql-code">{card.sql}</pre>
+      </details>
+    </div>
   </section>
 );
 
 const InsightsScreen: React.FC = () => {
-  const [isSidebarOpen, setSidebarOpen] = useState(false);
   const navigate = useNavigate();
   const { user } = useAuth();
 
@@ -229,14 +225,20 @@ const InsightsScreen: React.FC = () => {
 
     void (async () => {
       try {
-        const [docs, ctx] = await Promise.all([loadConnections(uid), loadNetworkContext(uid).catch(() => null)]);
+        const [docs, ctx] = await Promise.all([
+          loadConnections(uid),
+          loadNetworkContext(uid).catch(() => null),
+        ]);
         if (!alive.current || auth.currentUser?.uid !== uid) return;
         if (docs.length === 0) {
           setPhase({ kind: 'empty' });
           return;
         }
 
-        setPhase({ kind: 'loading', step: `Building the database from ${docs.length.toLocaleString()} connections…` });
+        setPhase({
+          kind: 'loading',
+          step: `Building the database from ${docs.length.toLocaleString()} connections…`,
+        });
         const client = new InsightsClient({
           createWorker: () => new InsightsWorker(),
           onStatus: (s) => {
@@ -286,95 +288,85 @@ const InsightsScreen: React.FC = () => {
       runEditor(card.sql);
       editorRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     },
-    [runEditor]
+    [runEditor],
   );
 
   const ready = phase.kind === 'ready';
 
   return (
-    <div
-      data-experimental="sql-insights"
-      className="flex h-screen overflow-hidden bg-background-dark text-slate-100 font-display"
-    >
-      <Sidebar isOpen={isSidebarOpen} onClose={() => setSidebarOpen(false)} />
-
-      <main className="flex-1 flex flex-col relative overflow-y-auto overflow-x-hidden custom-scrollbar">
-        <Header onMenuToggle={() => setSidebarOpen(!isSidebarOpen)} />
-
-        <div className="p-4 md:p-8 pb-20 max-w-7xl mx-auto w-full">
-          <div className="glass-panel rounded-xl p-4 md:p-6 mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div>
-              <div className="flex items-center gap-2 mb-1">
-                <h2 className="text-2xl font-extrabold text-white">Insights</h2>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-amber-300 bg-amber-500/10 border border-amber-500/20 rounded-full px-2 py-0.5">
-                  Experimental
-                </span>
-              </div>
-              <p className="text-sm text-slate-400">
-                SQL over your saved connections, run in this browser tab with SQLite (WebAssembly). Read-only;
-                nothing is sent or saved anywhere, and note text is not loaded.
-              </p>
+    <section className="view on" id="v-insights" data-experimental="sql-insights">
+      <div className="page ins-page">
+        <div className="page-h ins-intro">
+          <div className="ins-heading-copy">
+            <div className="ins-title">
+              <h2>Insights</h2>
+              <span className="chip ins-experimental">Experimental</span>
             </div>
-            {ready && (
-              <p className="text-xs text-slate-400 whitespace-nowrap flex items-center gap-1.5">
-                <Icon name="storage" className="text-sm" />
+            <p>
+              SQL over your saved connections, run in this browser tab with SQLite (WebAssembly). Read-only;
+              nothing is sent or saved anywhere, and note text is not loaded.
+            </p>
+          </div>
+          {ready && (
+            <p className="hint ins-stats">
+              <Icon name="storage" />
+              <span>
                 {phase.rows.toLocaleString()} connections · built in {phase.buildMs.toFixed(0)} ms
                 {phase.hasContext ? ' · with your profile data' : ''}
-              </p>
-            )}
-          </div>
-
-          {phase.kind === 'loading' && <p className="text-sm text-slate-400 mb-4">{phase.step}</p>}
-
-          {phase.kind === 'error' && (
-            <p role="alert" className="mb-4 bg-red-500/10 border border-red-500/20 rounded-lg p-3 text-sm text-red-200">
-              {phase.message}
+              </span>
             </p>
           )}
+        </div>
 
-          {phase.kind === 'empty' && (
-            <div className="glass-panel rounded-xl p-6 flex flex-col items-start gap-4">
-              <p className="text-sm text-slate-300">
-                No saved connections yet. Import your LinkedIn data export (.zip) or Connections.csv in the Recommender
-                and confirm it; Insights then runs over the saved copy.
-              </p>
-              <button
-                onClick={() => navigate('/recommender')}
-                className="bg-primary hover:bg-primary/90 hover:shadow-lg hover:shadow-primary/20 text-white font-bold py-2.5 px-4 rounded-lg flex items-center gap-2 transition-all active:scale-[0.98]"
-              >
-                <Icon name="upload_file" className="text-sm" />
-                <span>Import in the Recommender</span>
-              </button>
+        {phase.kind === 'loading' && <p className="muted">{phase.step}</p>}
+
+        {phase.kind === 'error' && (
+          <p role="alert" className="err ins-error">
+            {phase.message}
+          </p>
+        )}
+
+        {phase.kind === 'empty' && (
+          <div className="panel panel-b ins-empty">
+            <p>
+              No saved connections yet. Import your LinkedIn data export (.zip) or Connections.csv in the
+              Recommender and confirm it; Insights then runs over the saved copy.
+            </p>
+            <button onClick={() => navigate('/recommender')} className="btn primary">
+              <Icon name="upload" />
+              <span>Import in the Recommender</span>
+            </button>
+          </div>
+        )}
+
+        {ready && (
+          <>
+            <div className="ins-grid">
+              {CARDS.map((c) => (
+                <CardView key={c.id} card={c} outcome={cardOutcomes[c.id]} onRunInEditor={runInEditor} />
+              ))}
             </div>
-          )}
 
-          {ready && (
-            <>
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-6 mb-8">
-                {CARDS.map((c) => (
-                  <CardView key={c.id} card={c} outcome={cardOutcomes[c.id]} onRunInEditor={runInEditor} />
-                ))}
+            <div ref={editorRef} className="panel ins-editor" data-testid="sql-editor">
+              <div className="panel-h ins-editor-h">
+                <div className="ins-heading-copy">
+                  <h4>SQL editor</h4>
+                  <p className="hint">
+                    One SELECT (or WITH … SELECT) statement. Up to {MAX_ROWS} rows are shown; a query is
+                    stopped after {EDITOR_TIMEOUT_MS / 1000} s. Ctrl+Enter runs it.
+                  </p>
+                </div>
+                <button
+                  onClick={() => runEditor(editorSql)}
+                  disabled={editorBusy}
+                  className="btn primary ins-action ins-run"
+                >
+                  <Icon name="send" />
+                  <span>Run query</span>
+                </button>
               </div>
 
-              <div ref={editorRef} className="glass-panel rounded-xl p-4 md:p-6 mb-8 scroll-mt-4" data-testid="sql-editor">
-                <div className="flex items-center justify-between gap-3 mb-3">
-                  <div>
-                    <h4 className="text-lg font-bold text-white">SQL editor</h4>
-                    <p className="text-sm text-slate-400">
-                      One SELECT (or WITH … SELECT) statement. Up to {MAX_ROWS} rows are shown; a query is stopped
-                      after {EDITOR_TIMEOUT_MS / 1000} s. Ctrl+Enter runs it.
-                    </p>
-                  </div>
-                  <button
-                    onClick={() => runEditor(editorSql)}
-                    disabled={editorBusy}
-                    className="bg-primary hover:bg-primary/90 hover:shadow-lg hover:shadow-primary/20 text-white font-bold py-2.5 px-4 rounded-lg flex items-center gap-2 whitespace-nowrap transition-all active:scale-[0.98] disabled:opacity-60 disabled:cursor-wait"
-                  >
-                    <Icon name="play_arrow" className="text-sm" />
-                    <span>Run query</span>
-                  </button>
-                </div>
-
+              <div className="panel-b">
                 <textarea
                   aria-label="SQL query"
                   value={editorSql}
@@ -387,20 +379,20 @@ const InsightsScreen: React.FC = () => {
                   }}
                   spellCheck={false}
                   rows={9}
-                  className="w-full mac-input rounded-lg p-3 font-mono text-xs text-slate-200 custom-scrollbar"
+                  className="input mono ins-query"
                 />
 
                 {(dbStatus === 'restarting' || dbStatus === 'broken') && (
-                  <p className="mt-3 text-xs text-slate-400" data-testid="sql-db-status">
+                  <p className="hint ins-db-status" data-testid="sql-db-status">
                     {dbStatus === 'restarting'
                       ? 'Rebuilding the database after a stopped query…'
                       : 'The database could not be rebuilt; reload the page to try again.'}
                   </p>
                 )}
 
-                <div className="mt-4" data-testid="sql-result">
+                <div className="ins-result" data-testid="sql-result">
                   {editorBusy && (
-                    <p className="text-sm text-slate-400" data-testid="sql-running">
+                    <p className="muted" data-testid="sql-running">
                       Running…
                     </p>
                   )}
@@ -409,11 +401,10 @@ const InsightsScreen: React.FC = () => {
                       role="alert"
                       data-refused={editorOutcome.refused ? 'true' : 'false'}
                       data-stopped={editorOutcome.stopped ? 'true' : 'false'}
-                      className="bg-red-500/10 border border-red-500/20 rounded-lg p-3 text-sm text-red-200 flex items-start gap-2"
+                      className="err ins-error"
                     >
                       <Icon
-                        name={editorOutcome.refused ? 'lock' : editorOutcome.stopped ? 'timer_off' : 'error_outline'}
-                        className="text-base"
+                        name={editorOutcome.refused ? 'lock' : editorOutcome.stopped ? 'stop' : 'alert'}
                       />
                       <span>
                         {editorOutcome.refused
@@ -426,7 +417,7 @@ const InsightsScreen: React.FC = () => {
                   )}
                   {!editorBusy && editorOutcome?.result && (
                     <>
-                      <p className="text-xs text-slate-400 mb-2" data-testid="sql-result-summary">
+                      <p className="hint ins-result-summary" data-testid="sql-result-summary">
                         {editorOutcome.result.capped
                           ? `Showing the first ${MAX_ROWS} rows (the query returned more).`
                           : `${editorOutcome.result.rows.length.toLocaleString()} row${editorOutcome.result.rows.length === 1 ? '' : 's'}`}
@@ -438,46 +429,47 @@ const InsightsScreen: React.FC = () => {
                   )}
                 </div>
               </div>
+            </div>
 
-              <div className="glass-panel rounded-xl p-4 md:p-6" data-testid="sql-schema">
-                <h4 className="text-lg font-bold text-white mb-1 flex items-center gap-2">
-                  <Icon name="table_chart" className="text-base" />
+            <div className="panel ins-schema" data-testid="sql-schema">
+              <div className="panel-h ins-heading-copy">
+                <h4 className="ins-title">
+                  <Icon name="cols" />
                   Schema
                 </h4>
-                <p className="text-sm text-slate-400 mb-4">Tables you can query. The database lives only in this tab.</p>
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                <p className="hint">Tables you can query. The database lives only in this tab.</p>
+              </div>
+              <div className="panel-b">
+                <div className="ins-schema-grid">
                   {SCHEMA.map((t) => (
-                    <div key={t.name} className="rounded-lg border border-white/10 bg-black/20 p-3 min-w-0">
-                      <p className="font-mono text-sm font-bold text-primary">{t.name}</p>
-                      <p className="text-xs text-slate-400 mb-2">{t.about}</p>
-                      <ul className="space-y-0.5">
+                    <div key={t.name} className="ins-schema-table">
+                      <p className="mono ins-schema-name">{t.name}</p>
+                      <p className="hint ins-schema-about">{t.about}</p>
+                      <ul className="ins-columns">
                         {t.columns.map((c) => (
-                          <li key={c.name} className="text-xs text-slate-300 flex gap-2">
-                            <span className="font-mono text-slate-100 shrink-0">{c.name}</span>
-                            <span className="font-mono text-slate-500 shrink-0">{c.type}</span>
-                            <span className="text-slate-400 min-w-0">{c.about}</span>
+                          <li key={c.name}>
+                            <span className="mono">{c.name}</span>
+                            <span className="mono muted">{c.type}</span>
+                            <span className="hint ins-column-about">{c.about}</span>
                           </li>
                         ))}
                       </ul>
                     </div>
                   ))}
                 </div>
-                <ul className="mt-4 space-y-1">
+                <ul className="ins-functions">
                   {FUNCTIONS_ABOUT.map((f) => (
-                    <li key={f} className="text-xs text-slate-400 font-mono">
+                    <li key={f} className="mono muted">
                       {f}
                     </li>
                   ))}
                 </ul>
               </div>
-            </>
-          )}
-        </div>
-      </main>
-
-      <div className="fixed top-[-10%] left-[-10%] w-[60%] h-[60%] md:w-[40%] md:h-[40%] bg-primary/20 blur-[150px] rounded-full -z-10 pointer-events-none"></div>
-      <div className="fixed bottom-[-10%] right-[-10%] w-[50%] h-[50%] md:w-[30%] md:h-[30%] bg-blue-900/10 blur-[120px] rounded-full -z-10 pointer-events-none"></div>
-    </div>
+            </div>
+          </>
+        )}
+      </div>
+    </section>
   );
 };
 

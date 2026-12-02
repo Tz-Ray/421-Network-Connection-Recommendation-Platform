@@ -25,6 +25,9 @@ export const NAV_ITEMS = [
   { path: '/connections', label: 'Connections', icon: 'users', test: 'connections' },
   { path: '/network', label: 'Network', icon: 'network', test: 'network' },
   { path: '/ai', label: 'Assistant', icon: 'chat', test: 'assistant' },
+  ...(import.meta.env.VITE_EXPERIMENTAL === 'on'
+    ? [{ path: '/insights', label: 'Insights', icon: 'cols', test: 'insights' }]
+    : []),
 ];
 type Outcome = { text: string; undo?: () => void | Promise<void> };
 type ShellState = {
@@ -259,7 +262,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
       </span>
     );
   const nav = (mobile: boolean) =>
-    NAV_ITEMS.map((n) => (
+    (import.meta.env.VITE_EXPERIMENTAL === 'on' && mobile ? NAV_ITEMS.slice(0, 5) : NAV_ITEMS).map((n) => (
       <NavLink
         key={n.path}
         to={n.path}

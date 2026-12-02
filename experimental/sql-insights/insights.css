@@ -1,0 +1,273 @@
+.ins-page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.ins-intro {
+  margin-bottom: 0;
+}
+
+.ins-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.ins-experimental {
+  background: var(--warning-tint);
+  border-color: var(--warning);
+  color: var(--warning);
+}
+
+.ins-heading-copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.ins-heading-copy h4 {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.ins-heading-copy .hint {
+  margin-top: 3px;
+  font-weight: 400;
+}
+
+.ins-stats {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  flex-basis: 100%;
+}
+
+.ins-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.ins-grid,
+.ins-schema-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  min-width: 0;
+}
+
+.ins-card,
+.ins-editor,
+.ins-schema {
+  min-width: 0;
+}
+
+.ins-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.ins-card-h,
+.ins-editor-h {
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.ins-action {
+  flex: none;
+}
+
+.ins-card-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.ins-card-result,
+.ins-chart {
+  min-width: 0;
+  width: 100%;
+}
+
+.ins-table-wrap {
+  flex: none;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.ins-table {
+  min-width: 100%;
+}
+
+.ins-table td {
+  padding: 8px;
+  max-width: 32rem;
+  vertical-align: top;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  overflow: visible;
+  text-overflow: clip;
+}
+
+.ins-table td:first-child {
+  position: static;
+}
+
+.ins-table thead th:first-child {
+  left: auto;
+}
+
+.ins-table tbody tr {
+  cursor: default;
+}
+
+.ins-clip {
+  margin-bottom: 8px;
+  color: var(--warning);
+  font-size: 12.5px;
+}
+
+.ins-error {
+  padding: 10px 12px;
+  border: 1px solid var(--danger);
+  border-radius: 6px;
+  background: var(--danger-tint);
+}
+
+.ins-error span {
+  min-width: 0;
+}
+
+.ins-sql {
+  min-width: 0;
+  margin-top: auto;
+  font-size: 13px;
+}
+
+.ins-sql summary {
+  cursor: pointer;
+  color: var(--muted);
+  user-select: none;
+}
+
+.ins-sql summary:hover {
+  color: var(--text);
+}
+
+.ins-sql-code {
+  max-width: 100%;
+  margin: 8px 0 0;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface-2);
+  color: var(--text);
+  overflow-x: auto;
+  white-space: pre;
+}
+
+.ins-editor {
+  scroll-margin-top: 16px;
+}
+
+.ins-run:disabled {
+  cursor: wait;
+}
+
+.ins-query {
+  display: block;
+}
+
+.ins-db-status {
+  margin-top: 12px;
+}
+
+.ins-result {
+  margin-top: 16px;
+  min-width: 0;
+}
+
+.ins-result-summary,
+.ins-schema-about {
+  margin-bottom: 8px;
+}
+
+.ins-schema > .panel-h {
+  display: block;
+}
+
+.ins-schema-table {
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface-2);
+}
+
+.ins-schema-name {
+  color: var(--accent-text);
+  font-weight: 600;
+}
+
+.ins-columns,
+.ins-functions {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ins-columns li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+}
+
+.ins-column-about {
+  flex: 1 1 160px;
+  min-width: 0;
+}
+
+.ins-functions {
+  margin-top: 16px;
+}
+
+@media (max-width: 1199px) {
+  .ins-grid,
+  .ins-schema-grid {
+    gap: 10px;
+  }
+}
+
+@media (max-width: 1023px) {
+  .ins-card-h {
+    flex-direction: column;
+  }
+
+  /* One column below 1024 px, as the original layout had: two columns next to the icon rail leave the charts'
+     130 px axis too little room. */
+  .ins-grid,
+  .ins-schema-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 639px) {
+  .ins-editor-h {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .ins-column-about {
+    flex-basis: 100%;
+  }
+}

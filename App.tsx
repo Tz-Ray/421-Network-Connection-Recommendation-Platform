@@ -44,6 +44,7 @@ function RouteTitle() {
         '/network': 'Network',
         '/ai': 'Assistant',
         '/profile': 'Profile',
+        ...(import.meta.env.VITE_EXPERIMENTAL === 'on' ? { '/insights': 'Insights' } : {}),
       } as Record<string, string>
     )[pathname];
     document.title = title ? `${title} · Connection Recommender` : 'Connection Recommender';
@@ -124,9 +125,9 @@ const App: React.FC = () => {
                 <ProtectedRoute>
                   <React.Suspense
                     fallback={
-                      <div className="h-screen w-full flex items-center justify-center bg-background-dark">
-                        <div className="text-primary animate-pulse">Loading Insights...</div>
-                      </div>
+                      <p className="panel-b muted" role="status">
+                        Loading Insights...
+                      </p>
                     }
                   >
                     <InsightsScreen />
