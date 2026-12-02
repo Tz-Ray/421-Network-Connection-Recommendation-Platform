@@ -1,0 +1,13 @@
+{
+  "name": "rules-tests",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "npx --yes firebase-tools@15.9.1 emulators:exec --only firestore --project demo-rules-test \"npm run test:node\"",
+    "test:node": "node --test --test-concurrency=1 test.rules.mjs test.graph.rules.mjs"
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^5.0.2",
+    "firebase": "^12.19.0"
+  }
+}

@@ -1,0 +1,111 @@
+# Continuous integration only: no deploy steps, no secrets, no credentials.
+# Every job runs on Node 24 (the testdata tests rely on its built-in TypeScript
+# type stripping). Nothing here signs in to Firebase or calls Gemini.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Typecheck and build (AI off)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            functions/package-lock.json
+      - run: npm ci
+      # The root tsconfig has no `include`, so `tsc` also checks functions/src,
+      # which imports firebase-functions / firebase-admin from functions/node_modules.
+      - name: Install functions/ dependencies (types for the root typecheck)
+        run: npm ci --prefix functions
+      - run: npx tsc --noEmit
+      - name: Production build with AI switched off
+        run: npm run build
+        env:
+          VITE_AI_PROXY_URL: "off"
+      - name: No experimental code in the build
+        run: |
+          test -d dist || { echo "::error::dist/ is missing"; exit 1; }
+          if grep -rlE 'data-experimental|sql-wasm|onnxruntime' dist/; then
+            echo "::error::dist/ contains experimental code (experimental features must never ship)"
+            exit 1
+          fi
+          if find dist -name '*.wasm' | grep .; then
+            echo "::error::dist/ contains a .wasm file (only experimental features use WebAssembly)"
+            exit 1
+          fi
+
+  testdata:
+    name: Test data importer tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - run: npm ci
+      - run: node --test testdata/tests/*.test.ts
+
+  rules:
+    name: Firestore rules (emulator)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: tests/rules
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: tests/rules/package-lock.json
+      - run: npm ci
+      # The Firestore emulator jar is downloaded on first use; cache it between runs.
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/firebase/emulators
+          key: firebase-emulators-15.9.1
+      # `npm test` = npx firebase-tools@15.9.1 emulators:exec --only firestore
+      #   --project demo-rules-test "node --test --test-concurrency=1 ..."
+      # A demo-* project id needs no credentials. The tests load ../../firestore.rules.
+      - run: npm test
+
+  proxy:
+    name: AI proxy integration tests (mock Gemini)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+      - run: npm ci
+      - run: npm test

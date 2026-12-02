@@ -294,6 +294,7 @@ npm test        # node --test "test/*.test.mjs"
 `test/proxy.test.mjs` starts real `node index.js` children on free ports (never 8787) with `GEMINI_MOCK=1` and
 a blank `GEMINI_API_KEY`, and checks `/health`, the 401s, CORS (403/204), 413, 400, both rate limits (429 with
 `Retry-After`) and the mock rerank and chat shapes. It needs no Gemini key and no Firebase account, and no network to pass.
+CI runs it on every push (`.github/workflows/ci.yml`).
 
 Valid tokens come from a throwaway RSA key generated per run. Its public half reaches the proxy through
 `AI_PROXY_TEST_JWKS` (a JSON JWKS string), which `index.js` honors **only when `NODE_ENV=test`**; in any other
