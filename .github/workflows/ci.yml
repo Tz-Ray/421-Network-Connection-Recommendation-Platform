@@ -53,7 +53,7 @@ jobs:
           fi
 
   unit:
-    name: Unit tests (test data importer, meaning-based search, SQL insights)
+    name: Unit tests (importer, meaning-based search, experimental features)
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -69,6 +69,12 @@ jobs:
       - run: node --test lib/semantic/*.test.ts
       # Experimental SQL Insights (sql.js in Node; never part of the hosted build).
       - run: node --test experimental/sql-insights/*.test.ts
+      # Gemini reorder benchmark harness (offline: fetch is stubbed; never calls Gemini).
+      - run: node --test bench/rerank/*.test.ts
+      # Experimental Network Signals Chrome extension: build both unpacked copies (the tests read them), then the
+      # offline unit tests. Its Chromium checks need a full browser and are run by hand (npm run check).
+      - run: node build.mjs && node --test test/*.test.ts
+        working-directory: experimental/linkedin-signals
 
   rules:
     name: Firestore rules (emulator)
