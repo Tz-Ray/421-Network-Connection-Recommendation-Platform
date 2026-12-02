@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Network signals · Local settings</title><link rel="stylesheet" href="ui.css"><script src="options.js" defer></script></head>
+<body><main class="options">
+  <header class="masthead"><span class="mark" aria-hidden="true">ns</span><div><p class="eyebrow">LOCAL CHROME TOOL · PHASE 1</p><h1>Keep up with your network.</h1><p class="subhead">A small signal when a connection is ready for their next step.</p></div><span class="local-pill">On this device</span></header>
+  <section class="card"><div class="section-heading"><span class="step">01</span><div><h2>Your connections</h2><p>Import your LinkedIn export ZIP or Connections.csv.</p></div></div>
+    <label class="file-label" for="import-file">Choose an export <input id="import-file" type="file" accept=".zip,.csv" aria-describedby="import-help"></label>
+    <p id="import-help" class="hint">Stored locally: hashed profile IDs, names, titles and companies. A new import replaces the previous network and clears its signals.</p>
+    <p class="hint">Up to 30,000 connections. ZIP: 50 MiB; Connections.csv: 16 MiB expanded. Supported ZIP entries: 64 MiB each, 128 MiB total. Only Connections.csv is read. Long display fields are shortened to fit the 9.5 MiB local network budget.</p>
+    <div class="stats"><div><strong id="imported-count">0</strong><span>Imported</span></div><div><strong id="skipped-count">0</strong><span>Without a valid URL</span></div><div><strong id="duplicate-count">0</strong><span>Duplicates skipped</span></div><div><strong id="import-time">—</strong><span>Parse + hash time</span></div></div>
+    <p id="import-date" class="hint">No export imported yet.</p><p id="status" role="status" aria-live="polite">Choose a file to get started.</p>
+  </section>
+  <section class="card"><div class="section-heading"><span class="step">02</span><div><h2>Who are you looking for?</h2><p>Match roles against the author’s headline or imported title.</p></div></div>
+    <form id="roles-form"><label for="target-roles">Target roles <span class="hint">· separate with commas</span></label><div class="form-row"><input id="target-roles" type="text" maxlength="1600" placeholder="data engineer, product manager" autocomplete="off"><button type="submit">Save roles</button></div></form>
+    <p class="hint">For example, “data engineer” includes Senior Data Engineer and data engineering lead.</p><p id="roles-status" role="status" aria-live="polite"></p>
+  </section>
+  <footer><p>Only visible posts and profile headers are checked. Post text is discarded. Signals stay here until you clear or export them.</p><button id="clear-data" class="quiet danger" type="button">Clear all data</button></footer>
+</main></body></html>

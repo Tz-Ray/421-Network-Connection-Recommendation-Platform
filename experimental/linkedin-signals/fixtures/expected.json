@@ -1,0 +1,703 @@
+{
+  "owner": "Kavita Raghavan (N01)",
+  "targetRoles": [
+    "data engineer",
+    "product manager"
+  ],
+  "initialCount": 12,
+  "posts": [
+    {
+      "id": "p01",
+      "connection": true,
+      "title": "Senior Data Engineer",
+      "text": "I am open to work and ready to build useful data systems.",
+      "expected": [
+        "open_to_work",
+        "role_match"
+      ],
+      "roles": [
+        "data engineer"
+      ],
+      "name": "Zofia Fedorov",
+      "url": "https://www.linkedin.com/in/zofia-fedorov-cpa",
+      "importedTitle": "Corporate Counsel",
+      "company": "Moody's",
+      "personKey": "8d1075e7a1cd4538692e0e2c0dcfed430d8cb9c4cdb16febfec4f2025534a49f",
+      "badge": "In your network · Open to work · Matches: data engineer"
+    },
+    {
+      "id": "p02",
+      "connection": true,
+      "title": "Operations Lead",
+      "text": "We’re hiring! Help our small operations team grow.",
+      "expected": [
+        "hiring"
+      ],
+      "roles": [],
+      "name": "William Miller",
+      "url": "https://www.linkedin.com/in/william-miller-de733f",
+      "importedTitle": "Customer Success Lead",
+      "company": "WotC",
+      "personKey": "a0efbd543681e21bcffd3b44554219a8f0ebd6cbd0b03904a4fe70317a3eb2e2",
+      "badge": "In your network · Hiring"
+    },
+    {
+      "id": "p03",
+      "connection": true,
+      "title": "Senior Product Manager",
+      "text": "Excited to share that I've joined a new product team.",
+      "expected": [
+        "job_change",
+        "role_match"
+      ],
+      "roles": [
+        "product manager"
+      ],
+      "personRole": "product",
+      "name": "James Anderson",
+      "url": "https://www.linkedin.com/in/james-anderson-53573688",
+      "importedTitle": "Principal Product Manager",
+      "company": "Microsoft",
+      "personKey": "b632e4c08680e6571b00fe90c4b4087d958a59ef6f60de9bf726940147aab6bc",
+      "badge": "In your network · New role · Matches: product manager"
+    },
+    {
+      "id": "p04",
+      "connection": true,
+      "title": "Operations Associate",
+      "text": "A quiet afternoon of planning and a good walk home.",
+      "expected": [],
+      "roles": [],
+      "name": "Emily White",
+      "url": "https://www.linkedin.com/in/emily-white-6510c9",
+      "importedTitle": "Account Manager",
+      "company": "Redfin",
+      "personKey": "bb5de5eb3f852f41564751c4dad08d2a67f8468439fc70f675af88ca273f87a8",
+      "badge": "In your network"
+    },
+    {
+      "id": "p05",
+      "connection": false,
+      "title": "Senior Data Engineer",
+      "text": "#OpenToWork. We're hiring. Starting a new position tomorrow.",
+      "expected": [],
+      "roles": [],
+      "name": "Yasmin Shaheen",
+      "url": "https://www.linkedin.com/in/yasmin-shaheen-dcd5b23",
+      "importedTitle": "Independent Consultant",
+      "company": "Independent Consultant",
+      "personKey": "371a7679c9f61852aa17638f7cf1a8d95f3f25442404dcba75e289a4e69e20b6",
+      "badge": null
+    },
+    {
+      "id": "p06",
+      "connection": true,
+      "title": "data engineering lead",
+      "text": "A quick update from my desk. Happy to connect.",
+      "frame": true,
+      "expected": [
+        "open_to_work",
+        "role_match"
+      ],
+      "roles": [
+        "data engineer"
+      ],
+      "name": "Giang Đoàn",
+      "url": "https://www.linkedin.com/in/giang-doan-121dd8e",
+      "importedTitle": "Principal Software Engineer",
+      "company": "Salesforce",
+      "personKey": "7e1997b02c8c490b6de9c507540410bfdc65fe488ce4984025ee2ef3c171d3be",
+      "badge": "In your network · Open to work · Matches: data engineer"
+    },
+    {
+      "id": "p07",
+      "connection": true,
+      "title": "Finance Analyst",
+      "text": "I am not open to work. We are not hiring. I am not starting a new position.",
+      "expected": [],
+      "roles": [],
+      "name": "Naledi Bah",
+      "url": "https://www.linkedin.com/in/naledi-bah-de80caf",
+      "importedTitle": "Senior Financial Analyst",
+      "company": "Visa",
+      "personKey": "5a02eeb309cc0dc0997e17b96a46e041cf1ab266fe4d9761e239a5313e582019",
+      "badge": "In your network"
+    },
+    {
+      "id": "p08",
+      "connection": true,
+      "title": "Product Manager",
+      "text": "Sharing a sketch from our latest planning session.",
+      "expected": [
+        "role_match"
+      ],
+      "roles": [
+        "product manager"
+      ],
+      "variant": "fallback",
+      "name": "Hannah Lewis",
+      "url": "https://www.linkedin.com/in/hannah-lewis-ab5b4edb",
+      "importedTitle": "Senior UX Designer",
+      "company": "Amazon Web Services (AWS)",
+      "personKey": "900120c33bd2bc48ecc2320706d35d4b9eee5660ae24bee97967e4578c3cba99",
+      "badge": "In your network · Matches: product manager"
+    },
+    {
+      "id": "p09",
+      "connection": true,
+      "title": "UX Researcher",
+      "text": "Looking for my next role. I enjoy making research useful.",
+      "expected": [
+        "open_to_work"
+      ],
+      "roles": [],
+      "name": "Shaira Baker",
+      "url": "https://www.linkedin.com/in/shaira-baker-68bca498",
+      "importedTitle": "Director of Design",
+      "company": "Zillow Group",
+      "personKey": "0c80057037d74e682e618b2587a0e8db4fb51b57eb566a3d7ded7959d7ec1daa",
+      "badge": "In your network · Open to work"
+    },
+    {
+      "id": "p10",
+      "connection": false,
+      "title": "Operations Lead",
+      "text": "Join my team! #hiring",
+      "expected": [],
+      "roles": [],
+      "name": "Layla Chamoun",
+      "url": "https://www.linkedin.com/in/chamounlayla",
+      "importedTitle": "Customer Success Lead",
+      "company": "Alaska Airlines",
+      "personKey": "6e12c939a4927665f80b9cf973210093c579bf01dd47a8e0f9beefd6aa78731f",
+      "badge": null
+    },
+    {
+      "id": "p11",
+      "connection": true,
+      "title": "Data Engineer",
+      "text": "Join our team and help us improve our pipelines.",
+      "expected": [
+        "hiring",
+        "role_match"
+      ],
+      "roles": [
+        "data engineer"
+      ],
+      "name": "Giang Evans",
+      "url": "https://www.linkedin.com/in/giang-evans-be03f35d",
+      "importedTitle": "Independent Consultant",
+      "company": "Independent Consultant",
+      "personKey": "35e6046e8ed72b62aa03290acf4478da48abebce875ccb15289cbd7185337525",
+      "badge": "In your network · Hiring · Matches: data engineer"
+    },
+    {
+      "id": "p12",
+      "connection": true,
+      "title": "Product Manager",
+      "text": "My new role as a team lead starts this week.",
+      "expected": [
+        "job_change",
+        "role_match"
+      ],
+      "roles": [
+        "product manager"
+      ],
+      "name": "Sarah Miller",
+      "url": "https://www.linkedin.com/in/sarah-miller-4162dc4",
+      "importedTitle": "Frontend Engineer",
+      "company": "Snowflake Inc.",
+      "personKey": "9ab951722e512ebe2e9947e99c742012146f75da3610b0587f01c2e62018d961",
+      "badge": "In your network · New role · Matches: product manager"
+    },
+    {
+      "id": "p13",
+      "connection": true,
+      "title": "Designer",
+      "text": "My friend is open to work. Congratulations on your new role as a designer!",
+      "expected": [],
+      "roles": [],
+      "name": "Gerardo Alvarez",
+      "url": "https://www.linkedin.com/in/gerardo-alvarez-23dbb165",
+      "importedTitle": "Team Lead, Customer Success",
+      "company": "PitchBook",
+      "personKey": "dd8b0770f87b0e9af8387d66072fbd1a2cefc46b560916ffed6f78dba0dfd196",
+      "badge": "In your network"
+    },
+    {
+      "id": "p14",
+      "connection": true,
+      "title": "Recruiting Coordinator",
+      "text": "Our group is hiring for a new project.",
+      "expected": [
+        "hiring"
+      ],
+      "roles": [],
+      "variant": "fallback",
+      "name": "Diego Torres",
+      "url": "https://www.linkedin.com/in/diego-torres-ac0b760",
+      "importedTitle": "Founding Director",
+      "company": "Vector Institute",
+      "personKey": "a20d63f43bd5854f7e18e8029e082d76c205f7051b17fda60fd304e00b330246",
+      "badge": "In your network · Hiring"
+    },
+    {
+      "id": "p15",
+      "connection": false,
+      "title": "Analyst",
+      "text": "I am open to new opportunities. #OpenToWork",
+      "expected": [],
+      "roles": [],
+      "name": "Jessica Phillips",
+      "url": "https://www.linkedin.com/in/phillipsjessica",
+      "importedTitle": "Sr. Software Engineer",
+      "company": "Meta",
+      "personKey": "161f3092c4122877d6ee580f27f48c834bd82328573fc0c6a08a079eacad1665",
+      "badge": null
+    },
+    {
+      "id": "p16",
+      "connection": true,
+      "title": "Data Engineer",
+      "text": "I am open to new opportunities. We're hiring for our volunteer group. Starting a new position there this week.",
+      "expected": [
+        "open_to_work",
+        "hiring",
+        "job_change",
+        "role_match"
+      ],
+      "roles": [
+        "data engineer"
+      ],
+      "name": "Mikhail Orlov",
+      "url": "https://www.linkedin.com/in/mikhail-orlov-07a3c28b",
+      "importedTitle": "Business Analyst",
+      "company": "McKinsey & Company",
+      "personKey": "a39a52c93f5879c5aca8ebde0aca76299e7cb32a9e9a7615f5d6a92012b6ec56",
+      "badge": "In your network · Open to work · Hiring · New role · Matches: data engineer"
+    },
+    {
+      "id": "p17",
+      "connection": true,
+      "title": "",
+      "storedTitle": true,
+      "personRole": "product",
+      "text": "A few notes from a weekend spent making things.",
+      "expected": [
+        "role_match"
+      ],
+      "roles": [
+        "product manager"
+      ],
+      "name": "Riku Ma",
+      "url": "https://www.linkedin.com/in/riku-ma-b9838041",
+      "importedTitle": "Senior Associate Product Manager",
+      "company": "Google",
+      "personKey": "f22c0d833ab66c453e8cc504482dac9c6ca43243eafd8ea7ed123758054e2473",
+      "badge": "In your network · Matches: product manager"
+    },
+    {
+      "id": "p18",
+      "connection": true,
+      "title": "Sales Director",
+      "text": "Today I met a data engineer and a product manager at a workshop.",
+      "expected": [],
+      "roles": [],
+      "name": "Douglas Thomas",
+      "url": "https://www.linkedin.com/in/douglasthomas18",
+      "importedTitle": "",
+      "company": "ArenaNet",
+      "personKey": "3d47c81c9c6bb930f5c7cd32d608b700f9dc7cc33f8dc23b96eb74ce661f697b",
+      "badge": "In your network"
+    },
+    {
+      "id": "p19",
+      "connection": true,
+      "title": "Product Marketing Manager",
+      "personRole": "product",
+      "text": "An update on our new launch materials.",
+      "expected": [
+        "role_match"
+      ],
+      "roles": [
+        "product manager"
+      ],
+      "name": "Jasmine Gonzales",
+      "url": "https://www.linkedin.com/in/jasmine-gonzales-00fe8995",
+      "importedTitle": "Principal Product Manager",
+      "company": "Meta",
+      "personKey": "a26b925e9294a932a5165258155ba6baa4ae2d01029bf04ac065c59fd1352bc3",
+      "badge": "In your network · Matches: product manager"
+    },
+    {
+      "id": "p20",
+      "connection": false,
+      "title": "data engineering lead",
+      "text": "A new notebook and a fresh start.",
+      "frame": true,
+      "expected": [],
+      "roles": [],
+      "name": "Divya Shah",
+      "url": "https://www.linkedin.com/in/divya-shah-fb4e19",
+      "importedTitle": "Open to Work",
+      "company": "Open to work",
+      "personKey": "85ab17bcd081c92eb77517e57d16d93ee7c336aeab2a1e4416faa77bdb5deea1",
+      "badge": null
+    },
+    {
+      "id": "p21",
+      "connection": true,
+      "title": "Finance Manager",
+      "text": "We have a hiring freeze. Tips about #hiring can wait. I am no longer open to work.",
+      "expected": [],
+      "roles": [],
+      "name": "Hana Liu",
+      "url": "https://www.linkedin.com/in/hana-liu-9539cc3e",
+      "importedTitle": "Marketing Coordinator",
+      "company": "Zillow Group",
+      "personKey": "d7dae0a266f150f8bf8deb5943c5cdb72448b2421d92733cba6409700bf2b73d",
+      "badge": "In your network"
+    },
+    {
+      "id": "p22",
+      "connection": true,
+      "title": "Program Coordinator",
+      "text": "Open to new opportunities in community programs.",
+      "expected": [
+        "open_to_work"
+      ],
+      "roles": [],
+      "name": "Kwangho Gu",
+      "url": "https://www.linkedin.com/in/kwangho-gu-c3f2fd",
+      "importedTitle": "Post-Production Lead",
+      "company": "Getty Images",
+      "personKey": "6e48252d5df0ae52280457a88e744e3ca2c4990a1b90203d7808a4d1a7247553",
+      "badge": "In your network · Open to work"
+    },
+    {
+      "id": "p23",
+      "connection": true,
+      "title": "Design Lead",
+      "text": "Starting a new position with a thoughtful design team.",
+      "expected": [
+        "job_change"
+      ],
+      "roles": [],
+      "name": "Na Yang",
+      "url": "https://www.linkedin.com/in/na-yang-ca1dd75",
+      "importedTitle": "Manager, Data Science",
+      "company": "Google",
+      "personKey": "56157b9db0ac6176dd666350fdbc0184e6df4eb3ae0c47a6c2aa3f75a3b69ed6",
+      "badge": "In your network · New role"
+    },
+    {
+      "id": "p24",
+      "connection": false,
+      "title": "Product Manager",
+      "text": "Excited to share that I've joined a new team.",
+      "expected": [],
+      "roles": [],
+      "name": "Marie Gao",
+      "url": "https://www.linkedin.com/in/marie-gao-43bde96",
+      "importedTitle": "Senior Operations Manager",
+      "company": "Nordstrom",
+      "personKey": "8196eaf84f2a205ba680da04ec004f60d8ed59425e7c1731ef2b654cc557b3ac",
+      "badge": null
+    },
+    {
+      "id": "p25",
+      "connection": true,
+      "title": "Senior Product Manager",
+      "text": "We are currently hiring. Join my team!",
+      "expected": [
+        "hiring",
+        "role_match"
+      ],
+      "roles": [
+        "product manager"
+      ],
+      "variant": "fallback",
+      "name": "Hannah Brown",
+      "url": "https://www.linkedin.com/in/hannah-brown-798c31c",
+      "importedTitle": "Group Manager, Customer Success",
+      "company": "Google",
+      "personKey": "f837bc98b0c3949d46205e5af7f0435294ef6e1249177f913d0e0fce1d81286e",
+      "badge": "In your network · Hiring · Matches: product manager"
+    },
+    {
+      "id": "p26",
+      "connection": true,
+      "title": "Designer",
+      "text": "Are you open to work?",
+      "expected": [],
+      "roles": [],
+      "name": "Priya Gupta",
+      "url": "https://www.linkedin.com/in/priya-gupta-ccb0c74b",
+      "importedTitle": "Business Operations Analyst",
+      "company": "Marks & Spencer",
+      "personKey": "c8fd6863201db78cbad1e3091f0b09acb1a2c24268f49a03ac8a8f0556f8d34a",
+      "badge": "In your network"
+    },
+    {
+      "id": "p27",
+      "connection": true,
+      "title": "Designer",
+      "text": "Is anyone hiring?",
+      "expected": [],
+      "roles": [],
+      "name": "Nadia Hamdan",
+      "url": "https://www.linkedin.com/in/nadia-hamdan-5b0190",
+      "importedTitle": "Founder & CEO",
+      "company": "Stealth Startup",
+      "personKey": "d2871687ea5eb93f3bc0d994d732331c2597cfe344792f9b020c6e8c69266241",
+      "badge": "In your network"
+    },
+    {
+      "id": "p28",
+      "connection": true,
+      "title": "Designer",
+      "text": "Looking for a new role as a product manager.",
+      "expected": [
+        "open_to_work"
+      ],
+      "roles": [],
+      "name": "Elizabeth Harris",
+      "url": "https://www.linkedin.com/in/elizabethharris67",
+      "importedTitle": "Senior Chief of Staff",
+      "company": "Bungie",
+      "personKey": "742e34f1fd806602e8524fa908726eac15fd4dc2f7084b73be24ddf26a06495f",
+      "badge": "In your network · Open to work"
+    },
+    {
+      "id": "p29",
+      "connection": true,
+      "title": "Designer",
+      "text": "Seeking a new role as a data engineer.",
+      "expected": [
+        "open_to_work"
+      ],
+      "roles": [],
+      "name": "Taeyang Ryu",
+      "url": "https://www.linkedin.com/in/taeyang-ryu-adae9c8",
+      "importedTitle": "Operations Director",
+      "company": "Expedia Group",
+      "personKey": "0a1f85fa75f8636f94bd9db2d13c2035fee129d0a068319756b462a10b6f61f7",
+      "badge": "In your network · Open to work"
+    },
+    {
+      "id": "p30",
+      "connection": true,
+      "title": "Designer",
+      "text": "Does anyone know who is hiring data engineers?",
+      "expected": [],
+      "roles": [],
+      "name": "Olga Kristiansen",
+      "url": "https://www.linkedin.com/in/olga-kristiansen-b2489f",
+      "importedTitle": "Analyst, Venture Capital",
+      "company": "Andreessen Horowitz",
+      "personKey": "fb22fe6ae612aff8859dca4f4c89e84bf47f0c7049e024da7fd769a87dcd0a8d",
+      "badge": "In your network"
+    },
+    {
+      "id": "p31",
+      "connection": true,
+      "title": "Designer",
+      "text": "So many AI teams are hiring",
+      "expected": [],
+      "roles": [],
+      "name": "Sean Clark",
+      "url": "https://www.linkedin.com/in/sean-clark-d27563f",
+      "importedTitle": "AE",
+      "company": "Riot Games",
+      "personKey": "96e0a3e98383d607e6ba19afac7b15b00f39f35cd08dacc00b62d270fdb059de",
+      "badge": "In your network"
+    },
+    {
+      "id": "p32",
+      "connection": true,
+      "title": "Designer",
+      "text": "We're hiring a teammate for our data team.",
+      "expected": [
+        "hiring"
+      ],
+      "roles": [],
+      "name": "Ngozi Dlamini",
+      "url": "https://www.linkedin.com/in/ngozi-dlamini-1d0b8cde",
+      "importedTitle": "Analyst, Venture Capital",
+      "company": "Andreessen Horowitz",
+      "personKey": "dc1e2f45bb8f2014434e1484357ff4ec59defa377cdcfca0b1942eb6473bb21f",
+      "badge": "In your network · Hiring"
+    },
+    {
+      "id": "p33",
+      "connection": true,
+      "title": "Designer",
+      "text": "I can't wait to begin my new role as a designer",
+      "expected": [
+        "job_change"
+      ],
+      "roles": [],
+      "name": "Jessica Collins",
+      "url": "https://www.linkedin.com/in/jessicacollins75",
+      "importedTitle": "Sr. Machine Learning Engineer",
+      "company": "DocuSign",
+      "personKey": "708f4877475b8a5129b19c796351611e62a5d9b38364929dcbd8041858e1bde7",
+      "badge": "In your network · New role"
+    },
+    {
+      "id": "p34",
+      "connection": true,
+      "title": "Designer",
+      "text": "My friend referred me and I am starting a new position",
+      "expected": [
+        "job_change"
+      ],
+      "roles": [],
+      "name": "Minho Kong",
+      "url": "https://www.linkedin.com/in/minho-kong-a5848da0",
+      "importedTitle": "Stealth",
+      "company": "Stealth Startup",
+      "personKey": "c670a9eb5dad89af8ca6b8d05850f8910944981f8fa7f5e6e8e88877a68c9cf2",
+      "badge": "In your network · New role"
+    },
+    {
+      "id": "p35",
+      "connection": true,
+      "title": "Designer",
+      "text": "You are open to work.",
+      "expected": [],
+      "roles": [],
+      "name": "Yuna Ma",
+      "url": "https://www.linkedin.com/in/yuna-ma-9026f6",
+      "importedTitle": "Senior Software Engineer",
+      "company": "Riot Games",
+      "personKey": "24731356aabe713c331437c83688d1c4b41a895fb07d589619dbdff8ee7d0d23",
+      "badge": "In your network"
+    },
+    {
+      "id": "p36",
+      "connection": true,
+      "title": "Designer",
+      "text": "My colleague is starting a new position.",
+      "expected": [],
+      "roles": [],
+      "name": "Kwame Vik",
+      "url": "https://www.linkedin.com/in/kwame-vik-d4b853a",
+      "importedTitle": "Engineering Director",
+      "company": "Coinbase",
+      "personKey": "f27e85dc325ee636f5fc618d50184c05a71d4464f90e573eb9768e573ec647c7",
+      "badge": "In your network"
+    },
+    {
+      "id": "p37",
+      "connection": true,
+      "title": "Designer",
+      "text": "Our team is hiring.",
+      "expected": [
+        "hiring"
+      ],
+      "roles": [],
+      "name": "Obi Eze",
+      "url": "https://www.linkedin.com/in/obi-eze-bfe1745",
+      "importedTitle": "Senior Program Manager",
+      "company": "Freelance",
+      "personKey": "b12b9d1dbf780d627a6d336d8e15bb5135720e59d4a1a613b929b4cd1d06224e",
+      "badge": "In your network · Hiring"
+    },
+    {
+      "id": "p38",
+      "connection": true,
+      "title": "Ex-Amazon | Senior Data Engineer",
+      "text": "A quiet update.",
+      "expected": [
+        "role_match"
+      ],
+      "roles": [
+        "data engineer"
+      ],
+      "name": "Kevin King",
+      "url": "https://www.linkedin.com/in/kevin-king-f559cc5",
+      "importedTitle": "Director, Product Management",
+      "company": "Ripple",
+      "personKey": "6aeef6136dc85260cfe5c4bc508e3a600df9275670ef5592339c06da16d5a64b",
+      "badge": "In your network · Matches: data engineer"
+    },
+    {
+      "id": "p39",
+      "connection": true,
+      "title": "Designer",
+      "text": "I am hoping for a new role as a designer.",
+      "expected": [],
+      "roles": [],
+      "name": "Klaus Greco",
+      "url": "https://www.linkedin.com/in/klaus-greco-a2cea74f",
+      "importedTitle": "Marketing Director",
+      "company": "Next plc",
+      "personKey": "2147be00c6d2e8efceb268ae07cdcc0c77f50e613710fd27d1ca693cc1414a15",
+      "badge": "In your network"
+    },
+    {
+      "id": "p40",
+      "connection": true,
+      "title": "Designer",
+      "text": "I want a new role as a designer.",
+      "expected": [],
+      "roles": [],
+      "name": "Mathilde Barbieri",
+      "url": "https://www.linkedin.com/in/mathilde-barbieri",
+      "importedTitle": "Finance Lead",
+      "company": "Chevron",
+      "personKey": "e14a170cca6ee35f6d898bdd6ff260516a32a98c57b89f1d930cc88d892e1dce",
+      "badge": "In your network"
+    },
+    {
+      "id": "p41",
+      "connection": true,
+      "title": "Designer",
+      "text": "Looking for a new role.",
+      "expected": [
+        "open_to_work"
+      ],
+      "roles": [],
+      "name": "Amit Sharma",
+      "url": "https://www.linkedin.com/in/amit-sharma-2ef1ff3",
+      "importedTitle": "Machine Learning Engineer",
+      "company": "Nintendo of America",
+      "personKey": "1204a440cbb8b31e079d041101308a5a936540e0b62f7307a33e2b0ac1a6833a",
+      "badge": "In your network · Open to work"
+    }
+  ],
+  "profiles": [
+    {
+      "id": "profile-connection",
+      "connection": true,
+      "title": "Open to work",
+      "text": "",
+      "expected": [
+        "open_to_work"
+      ],
+      "roles": [],
+      "name": "Zofia Fedorov",
+      "url": "https://www.linkedin.com/in/zofia-fedorov-cpa",
+      "importedTitle": "Corporate Counsel",
+      "company": "Moody's",
+      "personKey": "8d1075e7a1cd4538692e0e2c0dcfed430d8cb9c4cdb16febfec4f2025534a49f",
+      "badge": "In your network · Open to work",
+      "frame": false
+    },
+    {
+      "id": "profile-stranger",
+      "connection": false,
+      "title": "Senior Data Engineer",
+      "text": "#OpenToWork. We're hiring. Starting a new position tomorrow.",
+      "expected": [],
+      "roles": [],
+      "name": "Yasmin Shaheen",
+      "url": "https://www.linkedin.com/in/yasmin-shaheen-dcd5b23",
+      "importedTitle": "Independent Consultant",
+      "company": "Independent Consultant",
+      "personKey": "371a7679c9f61852aa17638f7cf1a8d95f3f25442404dcba75e289a4e69e20b6",
+      "badge": null
+    }
+  ]
+}

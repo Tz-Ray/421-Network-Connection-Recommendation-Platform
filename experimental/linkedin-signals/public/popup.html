@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Network signals · Recent signals</title><link rel="stylesheet" href="ui.css"><script src="popup.js" defer></script></head>
+<body class="popup-body"><main class="popup">
+  <header class="popup-heading"><span class="mark" aria-hidden="true">ns</span><div><p class="eyebrow">ON THIS DEVICE</p><h1>Recent signals <span id="signal-total">0</span></h1></div></header>
+  <div class="signal-counts"><div><strong id="count-open_to_work">0</strong><span>Open to work</span></div><div><strong id="count-hiring">0</strong><span>Hiring</span></div><div><strong id="count-job_change">0</strong><span>New role</span></div><div><strong id="count-role_match">0</strong><span>Role match</span></div></div>
+  <p class="hint">One flag per person, signal and day (UTC). Latest 500 kept.</p>
+  <p id="empty">No signals yet. Import your connections, then browse normally.</p><ol id="signals-list" aria-label="Recent signals"></ol>
+  <footer class="popup-footer"><button id="export-json" disabled>Export JSON</button><a id="options-link" href="options.html" target="_blank">Import &amp; settings</a></footer>
+</main></body></html>
