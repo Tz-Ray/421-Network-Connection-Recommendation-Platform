@@ -236,6 +236,65 @@ was the honest test (`node bench/eval.ts --set holdout5 --unseal-holdout5 --now 
 next to the same command without `--ranker`) and has been run once (2026-10-15, result above); do not rerun it to
 tune.
 
+## Gemini reorder lift
+
+Compare lexical NDCG@10 with lexical + "Reorder with AI" on dev (24 queries) and holdout5 (35).
+`rerank/lift.ts` mirrors the app's lexical top-50 candidates and context, then calls the hosted site's
+unchanged `worker/src/gemini.js` (including its prompts, retries and strict pass). Evaluation maps the
+cached recommendations back to at most 10 pool rows, in AI order, without votes. Lift is reordered
+NDCG@10 minus lexical NDCG@10. Empty/unusable answers count as empty lists and are recorded; HTTP errors
+and `debug` baseline fallbacks stay incomplete and are retried on the next run.
+
+Offline dry run (no key or network; **mock scores are meaningless**):
+
+```bash
+node --test bench/rerank/*.test.ts
+GEMINI_MOCK=1 node bench/rerank/lift.ts --set dev
+RERANK_CACHE=bench/rerank/.mock-cache/dev.json node bench/eval.ts --set dev --now 2026-10-15 --ranker bench/rankers/gemini-rerank.ts
+```
+
+Real measurement, with the key supplied only through the process environment and an explicit model
+(no fallback model). Leave `GEMINI_MOCK` unset. The runner defaults to `--now 2026-10-15`:
+
+```bash
+GEMINI_API_KEY=... GEMINI_MODEL=... node bench/rerank/lift.ts --set dev --yes-quota
+node bench/rerank/lift.ts --status
+# After the cache is complete; replace <model> with the chosen model name:
+RERANK_CACHE="bench/results/rerank-lift/<model>/dev.json" node bench/eval.ts --set dev --now 2026-10-15 --ranker bench/rankers/gemini-rerank.ts
+node bench/eval.ts --set dev --now 2026-10-15
+# Holdout5: run once for the reorder, aggregates only, with the same model/date:
+GEMINI_API_KEY=... GEMINI_MODEL=... node bench/rerank/lift.ts --set holdout5 --unseal-holdout5 --yes-quota
+RERANK_CACHE="bench/results/rerank-lift/<model>/holdout5.json" node bench/eval.ts --set holdout5 --unseal-holdout5 --now 2026-10-15 --ranker bench/rankers/gemini-rerank.ts
+node bench/eval.ts --set holdout5 --unseal-holdout5 --now 2026-10-15
+```
+
+**Quota:** the key is shared with the live demo. Never start on a demo day. The free tier is about
+20 requests per model per day, resetting at midnight Pacific. `--max-calls-per-day` defaults to 15
+with a hard ceiling of 18, counting today's attempts across every real cache for the same model
+under `bench/results/rerank-lift/`, across all sets and runs. `--max-calls 15` also caps each run.
+Every HTTP attempt counts, including retries and the strict pass; charges are saved before each call.
+Mock runs are exempt from the daily budget. Resume with the same command only after midnight Pacific,
+and account for other use of the key, which these local caches cannot track. About 59 queries
+(plus retries) take several days. Stop on quota/HTTP errors; do not raise the cap to force completion.
+
+Real caches are `bench/results/rerank-lift/<model>/<set>.json`; mock caches are isolated in ignored
+`bench/rerank/.mock-cache/`. Each query is saved atomically, with attempt history, calls, model, wall-clock
+time, and Worker/request SHA-256 hashes. `--status` reports aggregate progress, failed/fallback attempts,
+and today's Pacific-day call total for the model across all sets. The runner exclusively creates
+`<cache>.lock` before reading the cache and removes it on completion, errors, or SIGINT. If a crash
+leaves a lock, confirm no runner is active before removing that exact lock file.
+The eval ranker requires `RERANK_CACHE`, never calls the network, and refuses incomplete or changed
+requests, Worker hashes, dates, or recorded thinking budgets. Evaluation uses the pinned `--now` date
+and `GEMINI_THINKING_BUDGET` (default 0); keep the latter set for a nondefault measurement. A changed
+date, Worker, request, or budget needs a fresh cache; retain the old measurement separately under
+the real cache directory so its calls still count. Evaluation prints the cache, model, and completion
+count once to stderr, plus an explicit MOCK warning for mock answers. Additional calls include both
+retries and strict passes; only retries visible in Worker warnings can be identified separately.
+
+These are synthetic networks and AI-labeled qrels. With only 24/35 queries, small differences are noise.
+Holdout5 was already measured once for the semantic stage; it is still unseen by the reorder. Use it
+for one reorder measurement only, never prompt tuning or per-query inspection.
+
 ## TypeScript and the app build
 
 `bench/eval.ts` type-checks under the repo's `tsconfig.json` (`npx tsc --noEmit` stays clean, so `bench/`
