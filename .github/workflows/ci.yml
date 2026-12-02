@@ -43,7 +43,7 @@ jobs:
           test -d dist || { echo "::error::dist/ is missing"; exit 1; }
           # Meaning-based search ships (its runtime loads from a CDN, never from dist/), so only
           # experimental markers and WebAssembly are refused here.
-          if grep -rlE 'data-experimental|sql-wasm' dist/; then
+          if grep -rlE 'data-experimental|sql-wasm|ins-page' dist/; then
             echo "::error::dist/ contains experimental code (experimental features must never ship)"
             exit 1
           fi
@@ -53,7 +53,7 @@ jobs:
           fi
 
   unit:
-    name: Unit tests (test data importer, meaning-based search)
+    name: Unit tests (test data importer, meaning-based search, SQL insights)
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -67,6 +67,8 @@ jobs:
       - run: node --test testdata/tests/*.test.ts
       # Fake embeddings and a fake worker: no model download, no network.
       - run: node --test lib/semantic/*.test.ts
+      # Experimental SQL Insights (sql.js in Node; never part of the hosted build).
+      - run: node --test experimental/sql-insights/*.test.ts
 
   rules:
     name: Firestore rules (emulator)
