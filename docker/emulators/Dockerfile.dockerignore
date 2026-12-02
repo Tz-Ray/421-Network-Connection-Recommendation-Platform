@@ -1,0 +1,4 @@
+# Build context is the repo root; send only what the emulators image needs.
+*
+!docker/emulators/firebase.json
+!firestore.rules

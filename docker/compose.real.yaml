@@ -1,0 +1,10 @@
+# Opt-in override: the proxy calls the REAL Gemini API (each call counts against your quota).
+# Use it only on purpose, together with the base file:
+#   NCRP_PROXY_GEMINI_API_KEY=<key> docker compose -f compose.yaml -f docker/compose.real.yaml up -d proxy
+# Without NCRP_PROXY_GEMINI_API_KEY in the shell, compose refuses to start.
+services:
+  proxy:
+    environment:
+      GEMINI_MOCK: "0"
+      GEMINI_API_KEY: "${NCRP_PROXY_GEMINI_API_KEY:?set NCRP_PROXY_GEMINI_API_KEY in the shell to use real Gemini}"
+      GEMINI_MODEL: "${NCRP_PROXY_GEMINI_MODEL:-gemini-2.5-flash}"

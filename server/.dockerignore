@@ -1,0 +1,6 @@
+# Allowlist: only what the proxy image needs enters the build context
+# (never node_modules, test/, logs or any .env* file).
+*
+!index.js
+!package.json
+!package-lock.json

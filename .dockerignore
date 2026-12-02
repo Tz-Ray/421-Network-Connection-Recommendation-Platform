@@ -1,0 +1,13 @@
+# Root build context (emulators, rules-tests). BuildKit uses the Dockerfile-specific
+# docker/*/Dockerfile.dockerignore allowlists; this file is the fallback for builders that
+# ignore those, so secrets and bulky folders never enter a context.
+.env*
+**/.env*
+.git
+.claude/
+docs/
+local/
+**/node_modules
+dist/
+*.log
+**/*.log

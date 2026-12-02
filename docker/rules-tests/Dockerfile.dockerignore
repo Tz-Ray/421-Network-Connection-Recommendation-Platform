@@ -1,0 +1,7 @@
+# Build context is the repo root; send only what the rules tests need.
+*
+!tests/rules/package.json
+!tests/rules/package-lock.json
+!tests/rules/test.rules.mjs
+!tests/rules/test.graph.rules.mjs
+!firestore.rules

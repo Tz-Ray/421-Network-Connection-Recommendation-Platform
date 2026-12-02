@@ -106,6 +106,9 @@ Then start the frontend against it with `VITE_AI_PROXY_URL=http://localhost:8788
 access switch (`off`, `allowlist`, `public`), limits, secrets, tests and deploy steps are described in
 [worker/README.md](worker/README.md).
 
+To run the AI proxy (mock replies) and the Firebase Auth and Firestore emulators in Docker instead, see
+[docker/README.md](docker/README.md).
+
 Copy `.env.example` to `.env.local` in the repository root and fill in the values. They come from your own
 Firebase console and Google AI Studio account. Never commit `.env.local`; it is gitignored:
 

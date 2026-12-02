@@ -1,0 +1,45 @@
+# Local development only: the AI proxy (mock Gemini) and the Firebase Auth + Firestore
+# emulators. Not used by the hosted site or by CI. See docker/README.md.
+#
+# This file never passes a Gemini API key: the proxy always runs with GEMINI_MOCK=1 and no
+# key. Real Gemini needs the separate override docker/compose.real.yaml on purpose.
+# Compose reads a .env file in this folder for ${...} interpolation, and the repo's .env /
+# .env.local may hold a real GEMINI_API_KEY, so only NCRP_* variables are interpolated here.
+# Every port is published on 127.0.0.1 only: the emulators have no access control.
+name: ncrp-dev
+
+services:
+  proxy:
+    build:
+      context: ./server
+    image: ncrp-dev-proxy
+    ports:
+      - "127.0.0.1:${NCRP_PROXY_PORT:-8787}:8787"
+    environment:
+      GEMINI_MOCK: "1"
+      # Public project id (from .firebaserc): the dev app's real Firebase ID tokens verify.
+      FIREBASE_PROJECT_ID: connectionrecommender
+      AI_PROXY_ALLOWED_ORIGINS: "${NCRP_PROXY_ALLOWED_ORIGINS:-http://localhost:3000,http://127.0.0.1:3000}"
+
+  emulators:
+    build:
+      context: .
+      dockerfile: docker/emulators/Dockerfile
+    image: ncrp-dev-emulators
+    ports:
+      - "127.0.0.1:${NCRP_AUTH_EMULATOR_PORT:-9199}:9199"
+      # Firestore listens on 8181 inside the container (see the rules-tests service).
+      - "127.0.0.1:${NCRP_FIRESTORE_EMULATOR_PORT:-8190}:8181"
+
+  rules-tests:
+    profiles: [test]
+    build:
+      context: .
+      dockerfile: docker/rules-tests/Dockerfile
+    image: ncrp-dev-rules-tests
+    # Share the emulators container's network, so the tests' hard-coded 127.0.0.1:8181 is
+    # that container's Firestore emulator. No test edits needed.
+    network_mode: "service:emulators"
+    depends_on:
+      emulators:
+        condition: service_healthy
