@@ -238,6 +238,9 @@ tune.
 
 ## Gemini reorder lift
 
+**Status (2026-12-02): experimental, harness only.** The offline tests and a mock dry run pass; the real
+measurement has not been run, so there is no lift number yet. It is a measuring tool, not part of the app.
+
 Compare lexical NDCG@10 with lexical + "Reorder with AI" on dev (24 queries) and holdout5 (35).
 `rerank/lift.ts` mirrors the app's lexical top-50 candidates and context, then calls the hosted site's
 unchanged `worker/src/gemini.js` (including its prompts, retries and strict pass). Evaluation maps the
