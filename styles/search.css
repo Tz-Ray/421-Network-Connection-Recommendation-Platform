@@ -254,4 +254,8 @@
   #v-search .list-pane {
     display: flex;
   }
+  /* The rule above must not undo shell.css's phone rule: an open person replaces the list. */
+  #v-search.detail-open .list-pane {
+    display: none;
+  }
 }
