@@ -645,6 +645,9 @@ const RecommenderScreen: React.FC = () => {
     if (saving) return; // a save for this dataset is already in flight
 
     datasetVersion.current += 1;
+    // The confirmed rows are now the account's data: leaving import mode below must not start the
+    // first-visit account load (arriving via Home's Import skips it), which would overwrite this.
+    accountLoadStarted.current = true;
     setReview(false);
     setImportMode(false);
     clearPersonRoute();
