@@ -1,12 +1,13 @@
 # AI proxy
 
 A small Node server that sits between the app and Google Gemini. It keeps `GEMINI_API_KEY` on the server so the
-key never reaches the browser, and it serves the frontend's three AI features: the AI Rerank button on the
-Recommender screen, the `/ai` chat screen and the floating chat widget. It is plain `node:http` with no
+key never reaches the browser, and it serves the frontend's two AI features: the "Reorder with AI" button on the
+Search page and the Assistant page (`/ai`; the command bar's "Ask the assistant" opens it). It is plain `node:http` with no
 framework; everything is in `index.js`, and the only dependencies are `dotenv` and `jose`.
 
-The proxy is for local development. The hosted site (https://connectionrecommender.web.app) is built with
-`VITE_AI_PROXY_URL=off`, so it never calls a proxy and shows a notice where the AI features would be.
+The proxy is for local development. The hosted site (https://connectionrecommender.web.app) uses the Cloudflare
+Worker in `worker/` instead (same contract, see `worker/README.md`). A build made with `VITE_AI_PROXY_URL=off` calls
+no proxy at all and shows a notice where the AI features would be.
 
 ## Run it
 
@@ -85,8 +86,8 @@ Because the token check comes first, an unknown path without a token answers 401
 
 ### `POST /gemini/rerank`
 
-Picks and orders the best candidates for a search. Used by AI Rerank on the Recommender screen and as a
-fallback by the `/ai` screen.
+Picks and orders the best candidates for a search. Used by "Reorder with AI" on the Search page and as a
+fallback by the Assistant page (`/ai`).
 
 ```json
 {
@@ -127,7 +128,7 @@ fallback by the `/ai` screen.
 
 ### `POST /gemini/chat`
 
-Answers a question about the user's network. Used by the `/ai` screen and the chat widget.
+Answers a question about the user's network. Used by the Assistant page (`/ai`).
 
 ```json
 {
@@ -158,8 +159,8 @@ Answers a question about the user's network. Used by the `/ai` screen and the ch
 - `debug` appears only when the model's reply was not parseable JSON (see below).
 
 Keep both response shapes stable: `{ recommendations: [{ id, reason }], debug? }` and
-`{ answer, recommendations, debug? }`. The Recommender screen, the `/ai` screen and the chat widget depend on
-them.
+`{ answer, recommendations, debug? }`. The Search page (`screens/RecommenderScreen.tsx`) and the Assistant page
+(`screens/AIScreen.tsx`) depend on them.
 
 ### `GET /health`
 
@@ -311,4 +312,5 @@ endpoint (or fail to): either way the answer is 401, so they need no network to 
 - The Gemini free tier allows 20 requests per day per model per project. The default per-user day limit (40)
   is above that, so a single account can use up a model's daily quota; a rerank that needs the strict second
   pass uses two requests.
-- There is no public deployment of this proxy; the hosted site ships with the AI features switched off.
+- There is no public deployment of this proxy; the hosted site uses the Cloudflare Worker in `worker/`, with AI for
+  allowlisted accounts.

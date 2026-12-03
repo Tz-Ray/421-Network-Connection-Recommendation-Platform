@@ -5,11 +5,13 @@
 This folder is an alternative, **unused** implementation of the AI proxy as two Firebase v2 `onCall`
 callables, `geminiRerank` and `geminiChat`. The app never calls them and they are not deployed:
 
-- The frontend sends plain `fetch` requests to the Node proxy in `server/`, all through `proxyFetch` in
+- The frontend sends plain `fetch` requests to the AI proxy (`server/` locally, the Cloudflare Worker in `worker/` on
+  the hosted site), all through `proxyFetch` in
   `lib/proxyClient.ts`. Nothing in the frontend imports `firebase/functions` or calls `httpsCallable`.
 - `firebase.json` has no rewrite to these functions; its only Hosting rewrite sends every path to `/index.html`.
 
-The live implementation is the Node proxy described in [server/README.md](../server/README.md).
+The live implementation is the Cloudflare Worker described in [worker/README.md](../worker/README.md); the Node proxy in
+[server/README.md](../server/README.md) is for local development.
 
 ## What it does
 
@@ -85,8 +87,8 @@ project stays on the free Spark plan.
 
 ## What switching would take
 
-The four proxy call sites (AI Rerank in `screens/RecommenderScreen.tsx`, the chat and rerank calls in
-`screens/AIScreen.tsx`, and the chat widget in `components/ChatWidget.tsx`) would have to call `httpsCallable`
+The three proxy call sites ("Reorder with AI" in `screens/RecommenderScreen.tsx` and the chat and rerank calls in
+`screens/AIScreen.tsx`; the chat widget and its call were removed in the 2026-11-18 redesign) would have to call `httpsCallable`
 from `firebase/functions` instead of `proxyFetch`. `firebase.ts` does not set up the Functions SDK, the clients
 read HTTP responses and `{ error }` bodies (for example `fetchJsonOrThrow` in the two screens) rather than
 callable results and errors, and the `VITE_AI_PROXY_URL=off` switch in `lib/proxyClient.ts` would need an

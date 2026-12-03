@@ -1,8 +1,8 @@
 # AI proxy on Cloudflare Workers
 
 The hosted version of the AI proxy. It serves the same contract as the Node proxy in `server/` (routes, request
-and response shapes, error statuses; see `server/README.md`), so the app's AI Rerank button, the `/ai` chat
-screen and the floating chat widget work unchanged against either one. It runs on the Cloudflare **Workers
+and response shapes, error statuses; see `server/README.md`), so the app's "Reorder with AI" button and the
+Assistant page (`/ai`) work unchanged against either one. It runs on the Cloudflare **Workers
 Free** plan (no card on file). `server/` stays as it is: local development and the demo driver keep using it.
 
 Files: `src/index.js` (routing, CORS, Firebase ID-token check, access switch), `src/gemini.js` (prompts, Gemini
@@ -21,7 +21,7 @@ npx wrangler secret put AI_ACCESS      # then type: off | allowlist | public
 
 | Value | Behavior |
 |---|---|
-| `off` (default; also used for a missing or unknown value) | Every AI route answers 503 "AI features are switched off right now." before any token check. `/health` reports `access: "off"`, and the website then shows its AI-off notice and hides the chat bubble. |
+| `off` (default; also used for a missing or unknown value) | Every AI route answers 503 "AI features are switched off right now." before any token check. `/health` reports `access: "off"`, and the website then shows its AI-off notice and hides the command bar's "Ask the assistant". |
 | `allowlist` | Only signed-in users whose uid is in the `AI_ALLOWED_UIDS` secret (comma-separated). Everyone else gets 403. |
 | `public` | Any signed-in user, with the per-user and per-address daily limits, the shared daily cap and its demo reserve (below). Visitors from the EEA, Switzerland and the UK (`request.cf.country` in `AI_BLOCKED_COUNTRIES`) get 403, and so do visitors whose country Cloudflare can't tell (empty, `XX`) or who come through Tor (`T1`), because the Gemini API Additional Terms allow only paid services for API clients offered to users there (checked 2026-10-15 at https://ai.google.dev/gemini-api/terms). The website shows a one-line free-tier disclosure next to the AI features. |
 
@@ -44,7 +44,7 @@ daily quota resets at midnight Pacific time. A refused request is not counted, a
 | `AI_RATE_LIMIT_PER_MIN` | 10 | Requests per user in any sliding 60 seconds. |
 | `AI_RATE_LIMIT_PER_DAY` | 5 | Requests per user per Pacific day. Allowlisted uids are exempt. |
 | `AI_RATE_LIMIT_PER_IP_DAY` | 10 | Requests per network address (`CF-Connecting-IP`) per Pacific day, so throwaway accounts from one place can't use up the shared cap. Allowlisted uids are exempt. The address is kept only as a hash and dropped the next day. |
-| `AI_GLOBAL_DAILY_CAP` | 34 | **Gemini calls** per Pacific day for everyone together, kept below the free tier (about 20 calls per model per day, primary plus fallback model). One request can make several calls (a retry, the fallback model, the strict second pass of rerank); each one counts. When the cap runs out in the middle of a request, a rerank falls back to the local order and a chat answers 503. |
+| `AI_GLOBAL_DAILY_CAP` | 34 | **Gemini calls** per Pacific day for everyone together, kept below the free tier (about 20 calls per model per day, primary plus fallback model). One request can make several calls (a retry, the fallback model, the strict second pass of rerank); each one counts. When the cap runs out during a rerank's strict second pass, the rerank falls back to the local order; when it runs out on any earlier call (a rerank's first pass or a chat), the request answers 503. |
 | `AI_DEMO_RESERVE` | 6 | The last 6 calls of the shared cap are usable only by allowlisted uids, so a demo still works after public use. |
 
 A refused request gets 429 with `Retry-After` (seconds until the window frees up, or until Pacific midnight).
@@ -119,7 +119,7 @@ npx wrangler secret put AI_ACCESS         # off until a demo day
 ```
 
 Then build the website against it: `VITE_AI_PROXY_URL=https://ncrp-ai-proxy.<account>.workers.dev npm run build`
-and deploy Hosting. With `AI_ACCESS=off` the site shows the AI-off notice, exactly like the old AI-off build.
+and deploy Hosting. With `AI_ACCESS=off` the site shows the AI-off notice, exactly like a `VITE_AI_PROXY_URL=off` build.
 Rollback: `AI_ACCESS=off`, or roll Hosting back to the previous release.
 
 ## Differences from `server/`
