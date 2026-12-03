@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { Icon } from '../components/Icon';
 import { useAuth } from '../lib/AuthContext';
 import {
@@ -24,6 +24,7 @@ import { useShell } from '../components/AppShell';
 import { dateLabel, docIdParts, personIds, relationshipFacts } from '../lib/presentation';
 import { addFavorite, removeFavorite, listFavorites } from '../lib/savedItems';
 import { candidateKeysFor } from '../lib/telemetry';
+import { hasMissingJobTitle } from '../lib/incompleteRows.ts';
 import '../styles/connections.css';
 
 const DEFAULT_PAGE_SIZE = 50;
@@ -39,6 +40,9 @@ function displayName(d: ConnectionDoc): string {
 
 const ConnectionsScreen: React.FC = () => {
   const navigate = useNavigate();
+  const location = useLocation();
+  const [params, setParams] = useSearchParams();
+  const missingTitleOnly = params.get('filter') === 'no-title';
   const detailRoute = useDetailRoute();
   const shell = useShell();
   const [selectedId, setSelectedId] = useState('');
@@ -159,15 +163,24 @@ const ConnectionsScreen: React.FC = () => {
     void loadAll();
   }, [user]);
 
+  const missingTitleRows = useMemo(() => rows.filter((row) => hasMissingJobTitle(docToRow(row))), [rows]);
   const filtered = useMemo(() => {
+    const source = missingTitleOnly ? missingTitleRows : rows;
     const q = filter.trim().toLowerCase();
-    if (!q) return rows;
+    if (!q) return source;
 
-    return rows.filter((r) => {
+    return source.filter((r) => {
       const s = `${r.fullName ?? ''} ${r.company ?? ''} ${r.position ?? ''} ${r.email ?? ''}`.toLowerCase();
       return s.includes(q);
     });
-  }, [rows, filter]);
+  }, [rows, missingTitleRows, missingTitleOnly, filter]);
+
+  function setMissingTitleOnly(enabled: boolean) {
+    const next = new URLSearchParams(params);
+    if (enabled) next.set('filter', 'no-title');
+    else next.delete('filter');
+    setParams(next, { state: location.state });
+  }
 
   const sorted = useMemo(() => {
     if (sortMode === 'common') {
@@ -212,7 +225,11 @@ const ConnectionsScreen: React.FC = () => {
       ? rows.find((r) => rowId(r) === detailRoute.value)
       : page.find((r) => rowId(r) === selectedId) || page[0];
   const controls = useRef({ filter, sortMode, pageSize });
-  const lastRoute = useRef<{ value: string | null; rows: ConnectionDoc[] } | null>(null);
+  const lastRoute = useRef<{
+    value: string | null;
+    rows: ConnectionDoc[];
+    missingTitleOnly: boolean;
+  } | null>(null);
   useEffect(() => {
     if (loading) return;
     const changed =
@@ -230,18 +247,24 @@ const ConnectionsScreen: React.FC = () => {
       }
       return;
     }
-    if (lastRoute.current?.value === detailRoute.value && lastRoute.current?.rows === rows) return;
-    lastRoute.current = { value: detailRoute.value, rows };
+    if (
+      lastRoute.current?.value === detailRoute.value &&
+      lastRoute.current?.rows === rows &&
+      lastRoute.current?.missingTitleOnly === missingTitleOnly
+    )
+      return;
+    if (lastRoute.current?.missingTitleOnly !== missingTitleOnly) setPageIndex(0);
+    lastRoute.current = { value: detailRoute.value, rows, missingTitleOnly };
     if (detailRoute.value == null) return;
     const at = sorted.findIndex((r) => rowId(r) === detailRoute.value);
     if (at >= 0) {
       setPageIndex(Math.floor(at / pageSize));
       setSelectedId(detailRoute.value);
     }
-  }, [loading, rows, sorted, detailRoute.value, filter, sortMode, pageSize]);
+  }, [loading, rows, sorted, detailRoute.value, missingTitleOnly, filter, sortMode, pageSize]);
   useEffect(() => {
     if (tableRef.current) tableRef.current.scrollTop = 0;
-  }, [safePageIndex, filter, sortMode, pageSize]);
+  }, [safePageIndex, missingTitleOnly, filter, sortMode, pageSize]);
   useEffect(() => {
     if (!detailRoute.value) return;
     const frame = requestAnimationFrame(() => {
@@ -420,6 +443,16 @@ const ConnectionsScreen: React.FC = () => {
                 </option>
               ))}
             </select>
+            <label className="check">
+              <input
+                type="checkbox"
+                data-testid="incomplete-filter"
+                checked={missingTitleOnly}
+                disabled={loading}
+                onChange={(e) => setMissingTitleOnly(e.target.checked)}
+              />
+              Missing job title ({missingTitleRows.length.toLocaleString()})
+            </label>
           </div>
           <div className="metabar" hidden={!rows.length}>
             <span>
@@ -466,16 +499,22 @@ const ConnectionsScreen: React.FC = () => {
           </div>
         ) : !page.length ? (
           <div className="zero">
-            <h3>No one matches “{filter}”</h3>
-            <p>The filter checks names, titles, companies and emails.</p>
+            <h3>{filter ? `No one matches “${filter}”` : 'No connections are missing a job title'}</h3>
+            <p>
+              {missingTitleOnly
+                ? 'Only connections without a job title are shown.'
+                : 'The filter checks names, titles, companies and emails.'}
+            </p>
             <button
               className="btn"
+              data-testid="incomplete-clear-filters"
               onClick={() => {
                 setFilter('');
+                setMissingTitleOnly(false);
                 filterRef.current?.focus();
               }}
             >
-              Clear filter
+              Clear {missingTitleOnly && filter ? 'filters' : 'filter'}
             </button>
           </div>
         ) : (

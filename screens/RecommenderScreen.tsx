@@ -30,6 +30,7 @@ import type { ImportSummary } from '../lib/linkedinExport';
 import { buildAiContext } from '../lib/relationship';
 import { rankConnections } from '../lib/search';
 import type { RankedRow } from '../lib/search';
+import { incompleteRows, presentField } from '../lib/incompleteRows.ts';
 import {
   AI_FREE_TIER_NOTICE,
   proxyErrorMessage,
@@ -80,6 +81,7 @@ type CandidateSummary = {
 
 const MAX_RESULTS = 10;
 const AI_POOL_SIZE = 50;
+const INCOMPLETE_PREVIEW_SIZE = 50;
 
 // The "Meaning-based search" toggle (lib/semantic/). Lazy so the main bundle never
 // carries it; the model runtime is a further dynamic import inside it, made only
@@ -383,6 +385,22 @@ const RecommenderScreen: React.FC = () => {
   const isConfirmed = confirmedRows.length > 0;
   const canSearch = isConfirmed && criteria.trim().length > 0;
   const hasResults = results.main.length > 0 || results.irrelevant.length > 0;
+  const incomplete = useMemo(
+    () =>
+      incompleteRows(
+        confirmedRows,
+        results.main.map((item) => item.row.row),
+        {
+          irrelevantRows: results.irrelevant.map((item) => item.row.row),
+        },
+      ),
+    [confirmedRows, results],
+  );
+  const showIncomplete =
+    !!resultsQuery &&
+    !searching &&
+    (results.roleQuery || results.main.length < MAX_RESULTS) &&
+    incomplete.missingTitle > 0;
   const feedbackMap = { get: (k: string): RankingFeedback | undefined => feedback[k] };
 
   const stats = useMemo(() => {
@@ -865,7 +883,7 @@ const RecommenderScreen: React.FC = () => {
         [],
         votes,
       );
-      setResults({ main, irrelevant });
+      setResults({ main, irrelevant, roleQuery });
       setResultsQuery(queryText);
       const first = main[0] || irrelevant[0];
       setSelectedId(first ? itemId(first) : '');
@@ -926,7 +944,12 @@ const RecommenderScreen: React.FC = () => {
     // AI can only reorder / select within the top AI_POOL_SIZE of this order.
     // Always the lexical ranking, also while meaning-based search is on (known
     // limitation: the AI never sees rows the semantic pass added or reordered).
-    const { expanded, ranked } = rankConnections(confirmedRows, queryText, strictTitleOnly, confirmedContext);
+    const { expanded, ranked, roleQuery } = rankConnections(
+      confirmedRows,
+      queryText,
+      strictTitleOnly,
+      confirmedContext,
+    );
 
     const pool = ranked.slice(0, AI_POOL_SIZE);
     if (!pool.length) {
@@ -1026,7 +1049,7 @@ const RecommenderScreen: React.FC = () => {
         'Added: you marked this relevant for this search (the AI did not pick it).',
       );
 
-      setResults({ main, irrelevant });
+      setResults({ main, irrelevant, roleQuery });
       setResultsQuery(queryText);
       showLoadedVotes(votes, queryText);
       setAiInfo(`Reordered with AI.${feedbackSummary(up, down)}`);
@@ -1071,7 +1094,10 @@ const RecommenderScreen: React.FC = () => {
         setFeedback(next);
         const order = ordering.current;
         if (order?.query === queryText)
-          setResults(applyVotes(order.ordered, order.extras, new Map(Object.entries(next)), order.note));
+          setResults((prev) => ({
+            ...applyVotes(order.ordered, order.extras, new Map(Object.entries(next)), order.note),
+            roleQuery: prev.roleQuery,
+          }));
         setSelectedId(itemId(item));
         if (detailRoute.value) detailRoute.open(itemId(item), true);
         const label = value === 'relevant' ? 'relevant' : 'not relevant';
@@ -1903,6 +1929,47 @@ const RecommenderScreen: React.FC = () => {
                       : 'Describe who you are looking for. Search ranks your connections and explains each match.'}
                   </p>
                 </div>
+              )}
+              {showIncomplete && (
+                <details className="incomplete-group" key={resultsQuery} data-testid="incomplete-group">
+                  <summary className="group-h" data-testid="incomplete-toggle">
+                    <Icon name="chev" className="chev" />
+                    <span>
+                      No job title in your export ({incomplete.missingTitle})
+                      <span className="hint incomplete-hint">
+                        These connections can't match a title search because LinkedIn's export has no job
+                        title for them. Check them by name or company.
+                      </span>
+                    </span>
+                  </summary>
+                  <ul className="rows" aria-label="Connections missing a job title">
+                    {incomplete.rows.slice(0, INCOMPLETE_PREVIEW_SIZE).map((row) => (
+                      <li className="incomplete-row" key={rowIds.get(row)}>
+                        <div>
+                          <span className="nm">{nameOf(row)}</span>
+                          <span className="hint incomplete-company">
+                            {presentField(row, COMPANY_KEYS) || 'No company'}
+                          </span>
+                        </div>
+                        <Link
+                          className="btn sm"
+                          data-testid="incomplete-open"
+                          aria-label={`Open ${nameOf(row)} in Connections`}
+                          to={`/connections?person=${encodeURIComponent(rowIds.get(row)!)}`}
+                        >
+                          Open
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                  {incomplete.missingTitle > INCOMPLETE_PREVIEW_SIZE && (
+                    <p className="incomplete-more">
+                      <Link to="/connections?filter=no-title" data-testid="incomplete-see-all">
+                        +{incomplete.missingTitle - INCOMPLETE_PREVIEW_SIZE} more — see all in Connections
+                      </Link>
+                    </p>
+                  )}
+                </details>
               )}
               <div className="search-data-actions">
                 <button className="linkbtn" disabled={saving} onClick={() => setImportMode(true)}>

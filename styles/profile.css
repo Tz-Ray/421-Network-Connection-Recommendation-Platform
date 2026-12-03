@@ -17,6 +17,22 @@
 .appearance-options {
   gap: 12px;
 }
+.account-facts {
+  display: grid;
+  gap: 12px;
+}
+.account-facts dt {
+  margin-bottom: 4px;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.account-facts dd {
+  overflow-wrap: anywhere;
+}
+.account-panel .btn {
+  max-width: 100%;
+  white-space: normal;
+}
 .form-foot {
   display: flex;
   align-items: center;

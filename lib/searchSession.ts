@@ -5,7 +5,7 @@ import type { RankingFeedback } from './telemetry';
 
 type Row = Record<string, unknown>;
 export type ResultItem = { row: RankedRow; id: string; legacyId: string };
-export type ResultSet = { main: ResultItem[]; irrelevant: ResultItem[] };
+export type ResultSet = { main: ResultItem[]; irrelevant: ResultItem[]; roleQuery?: boolean };
 export type SearchSnapshot = {
   criteria: string;
   strictTitleOnly: boolean;

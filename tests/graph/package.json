@@ -1,0 +1,9 @@
+{
+  "name": "graph-integration-tests",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "pretest": "node -e \"require('node:fs').copyFileSync('../../firestore.rules', 'firestore.rules')\"",
+    "test": "firebase emulators:exec --only auth,firestore --project demo-ncrp-graph \"node --test --test-concurrency=1 graph.integration.test.mjs\""
+  }
+}

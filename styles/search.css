@@ -63,6 +63,38 @@
   padding: 12px;
   flex-wrap: wrap;
 }
+.incomplete-group .group-h {
+  align-items: flex-start;
+  padding-block: 10px;
+}
+.incomplete-group .group-h .chev {
+  margin-top: 2px;
+}
+.incomplete-hint,
+.incomplete-company {
+  display: block;
+  font-weight: 400;
+  margin-top: 3px;
+}
+.incomplete-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+}
+.incomplete-row > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.incomplete-row .nm {
+  display: block;
+  white-space: normal;
+}
+.incomplete-more {
+  padding: 10px 12px;
+}
 .import-confirm {
   white-space: normal;
   height: auto;

@@ -10,6 +10,7 @@ import {
   type ConnectionDoc,
 } from '../lib/connectionsStore';
 import { relationshipSignals } from '../lib/relationship';
+import { hasMissingJobTitle } from '../lib/incompleteRows.ts';
 import { dateLabel, docIdParts, initials, personIds, plainRelationship } from '../lib/presentation';
 import { ImportSteps } from '../components/ImportSteps';
 import '../styles/dashboard.css';
@@ -70,7 +71,8 @@ const DashboardScreen: React.FC = () => {
   const summary = useMemo(() => {
     const total = docs.length;
 
-    const missingTitles = docs.filter((d) => !(d.position ?? '').trim()).length;
+    // Same rule as Search's no-title list and the Connections filter (blank, '-', '--' or a placeholder).
+    const missingTitles = docs.filter((d) => hasMissingJobTitle(docToRow(d))).length;
     const withTitle = total - missingTitles;
     const pctWithTitle = total ? (Math.floor((withTitle / total) * 1000) / 10).toLocaleString() : '0';
 

@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { auth, db } from '../firebase';
-import { updateProfile } from 'firebase/auth';
+import { auth, db, describeAuthError } from '../firebase';
+import { sendEmailVerification, sendPasswordResetEmail, updateProfile } from 'firebase/auth';
 import { doc, setDoc, getDoc } from 'firebase/firestore';
 import { Icon } from '../components/Icon';
 
@@ -18,12 +18,26 @@ interface ProfileData {
 import { useShell } from '../components/AppShell';
 import { setTheme, useTheme, type Theme } from '../lib/theme';
 import { isGraphMember } from '../lib/networkGraph';
+import {
+  formatLastSignIn,
+  formatMemberSince,
+  hasPasswordProvider,
+  signInMethodLabel,
+} from '../lib/accountInfo.ts';
 import '../styles/profile.css';
 
 const ProfileScreen: React.FC = () => {
   const navigate = useNavigate();
   const shell = useShell();
   const theme = useTheme();
+  const accountUser = auth.currentUser;
+  const providerIds = accountUser?.providerData.map((provider) => provider.providerId) ?? [];
+  const passwordAccount = hasPasswordProvider(providerIds);
+  const googleOnly = providerIds.length > 0 && providerIds.every((id) => id === 'google.com');
+  const [accountSending, setAccountSending] = useState<'verification' | 'reset' | null>(null);
+  const [verificationSent, setVerificationSent] = useState(false);
+  const [resetSent, setResetSent] = useState(false);
+  const [accountNote, setAccountNote] = useState<{ message: string; error: boolean } | null>(null);
   const [sharing, setSharing] = useState<boolean | null>(null);
   useEffect(() => {
     let active = true;
@@ -111,6 +125,37 @@ const ProfileScreen: React.FC = () => {
     setFormData((prev) => ({ ...prev, [name]: value }));
     setFieldErrors((prev) => ({ ...prev, [name]: undefined }));
     setSavedAt('');
+  };
+
+  const handleAccountEmail = async (action: 'verification' | 'reset') => {
+    const user = auth.currentUser;
+    if (
+      !user?.email ||
+      !hasPasswordProvider(user.providerData.map((provider) => provider.providerId)) ||
+      accountSending ||
+      (action === 'verification' && (user.emailVerified || verificationSent)) ||
+      (action === 'reset' && resetSent)
+    )
+      return;
+
+    const email = user.email.trim();
+    setAccountSending(action);
+    setAccountNote(null);
+    try {
+      if (action === 'verification') {
+        await sendEmailVerification(user);
+        setVerificationSent(true);
+        setAccountNote({ message: `Verification email sent to ${email}.`, error: false });
+      } else {
+        await sendPasswordResetEmail(auth, email);
+        setResetSent(true);
+        setAccountNote({ message: `We sent a password reset link to ${email}.`, error: false });
+      }
+    } catch (err) {
+      setAccountNote({ message: describeAuthError(err), error: true });
+    } finally {
+      setAccountSending(null);
+    }
   };
 
   const handleSaveChanges = async () => {
@@ -309,6 +354,85 @@ const ProfileScreen: React.FC = () => {
               </div>
             </form>
             <div className="stack">
+              <section className="panel account-panel" data-testid="account-panel">
+                <h2 className="panel-h">Account</h2>
+                <div className="panel-b stack">
+                  <dl className="account-facts">
+                    <div>
+                      <dt>Sign-in method</dt>
+                      <dd data-testid="account-signin-method">{signInMethodLabel(providerIds)}</dd>
+                    </div>
+                    <div>
+                      <dt>Email</dt>
+                      <dd className="stack">
+                        <span data-testid="account-email-verified">
+                          {accountUser?.emailVerified ? 'Verified' : 'Not verified'}
+                        </span>
+                        {passwordAccount && !accountUser?.emailVerified && (
+                          <div>
+                            <button
+                              type="button"
+                              className="btn sm"
+                              data-testid="account-send-verification"
+                              disabled={!!accountSending || verificationSent || !accountUser?.email}
+                              onClick={() => void handleAccountEmail('verification')}
+                            >
+                              {accountSending === 'verification' ? 'Sending…' : 'Send verification email'}
+                            </button>
+                          </div>
+                        )}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>Member since</dt>
+                      <dd data-testid="account-created">
+                        {formatMemberSince(accountUser?.metadata.creationTime)}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>Last sign-in</dt>
+                      <dd data-testid="account-last-signin">
+                        {formatLastSignIn(accountUser?.metadata.lastSignInTime)}
+                      </dd>
+                    </div>
+                    {(passwordAccount || googleOnly) && (
+                      <div>
+                        <dt>Password</dt>
+                        <dd>
+                          {passwordAccount ? (
+                            <button
+                              type="button"
+                              className="btn sm"
+                              data-testid="account-reset-password"
+                              disabled={!!accountSending || resetSent || !accountUser?.email}
+                              onClick={() => void handleAccountEmail('reset')}
+                            >
+                              {accountSending === 'reset' ? 'Sending…' : 'Email me a password reset link'}
+                            </button>
+                          ) : (
+                            <p className="hint">
+                              You sign in with Google, so your password is managed by your Google account.
+                            </p>
+                          )}
+                        </dd>
+                      </div>
+                    )}
+                  </dl>
+                  <p className="sr-only" role="status">
+                    {accountNote && !accountNote.error ? accountNote.message : ''}
+                  </p>
+                  {accountNote && (
+                    <p
+                      className={`note ${accountNote.error ? 'bad' : 'ok'}`}
+                      role={accountNote.error ? 'alert' : undefined}
+                      data-testid="account-note"
+                    >
+                      <Icon name={accountNote.error ? 'alert' : 'check'} />
+                      <span className="break-text">{accountNote.message}</span>
+                    </p>
+                  )}
+                </div>
+              </section>
               <section className="panel">
                 <h2 className="panel-h">Your data</h2>
                 <div className="panel-b stack">

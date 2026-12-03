@@ -1,0 +1,3 @@
+# Copied from ../../firestore.rules by `npm test` (the Firebase CLI only loads rules inside this folder).
+firestore.rules
+*-debug.log

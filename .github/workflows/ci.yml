@@ -53,7 +53,7 @@ jobs:
           fi
 
   unit:
-    name: Unit tests (importer, meaning-based search, experimental features)
+    name: Unit tests (importer, graph view, meaning-based search, experimental features)
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -65,6 +65,8 @@ jobs:
           cache-dependency-path: package-lock.json
       - run: npm ci
       - run: node --test testdata/tests/*.test.ts
+      - run: node --test lib/graphView.test.ts
+      - run: node --test lib/accountInfo.test.ts lib/incompleteRows.test.ts
       # Fake embeddings and a fake worker: no model download, no network.
       - run: node --test lib/semantic/*.test.ts
       # Experimental SQL Insights (sql.js in Node; never part of the hosted build).
@@ -77,7 +79,7 @@ jobs:
         working-directory: experimental/linkedin-signals
 
   rules:
-    name: Firestore rules (emulator)
+    name: Firestore rules and shared graph (emulators)
     runs-on: ubuntu-latest
     timeout-minutes: 15
     defaults:
@@ -93,7 +95,12 @@ jobs:
         with:
           node-version: 24
           cache: npm
-          cache-dependency-path: tests/rules/package-lock.json
+          cache-dependency-path: |
+            package-lock.json
+            tests/rules/package-lock.json
+      - name: Install root dependencies for graph integration
+        run: npm ci
+        working-directory: .
       - run: npm ci
       # The Firestore emulator jar is downloaded on first use; cache it between runs.
       - uses: actions/cache@v4
@@ -104,6 +111,9 @@ jobs:
       #   --project demo-rules-test "node --test --test-concurrency=1 ..."
       # A demo-* project id needs no credentials. The tests load ../../firestore.rules.
       - run: npm test
+      - name: Shared graph integration (Auth and Firestore emulators)
+        run: npx --yes --package firebase-tools@15.9.1 -c "npm test"
+        working-directory: tests/graph
 
   proxy:
     name: AI proxy integration tests (mock Gemini)
