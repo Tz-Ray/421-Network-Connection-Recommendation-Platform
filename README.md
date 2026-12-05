@@ -222,6 +222,8 @@ Project documentation:
 Sprint reports (sprints 1-3: CptS 421, spring 2026; sprints 4-6: CptS 423, fall 2026):
 
 - [Sprint reports index](reports/README.md) - every sprint's report, slides, video and the client meeting minutes.
+- [Sprint 6 report](reports/sprint-6/sprint-6-report.md) and
+  [presentation](reports/sprint-6/sprint-6-presentation.pptx) (video: https://youtu.be/UGEZZ70wgG4).
 - [Sprint 5 report](reports/sprint-5/sprint-5-report.md) and
   [presentation](reports/sprint-5/sprint-5-presentation.pptx) (video: https://youtu.be/0cw2YuDh3aU).
 - [Sprint 4 report](reports/sprint-4/sprint-4-report.md) and

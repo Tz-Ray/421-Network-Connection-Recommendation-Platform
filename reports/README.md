@@ -14,7 +14,7 @@ The current sprint's report lives in `reports/sprint-N/`. Finished CptS 421 spri
 | 3 | CptS 421 | 2026-03-24 to 2026-05-01 | [sprint-3-report.md](archive/sprint-3/sprint-3-report.md) | none | no link recorded |
 | 4 | CptS 423 | 2026-08-27 to 2026-09-30 | [sprint-4-report.md](sprint-4/sprint-4-report.md) | [sprint-4-presentation.pptx](sprint-4/sprint-4-presentation.pptx) | https://youtu.be/mZMDa78OG2M |
 | 5 | CptS 423 | 2026-10-01 to 2026-10-31 | [sprint-5-report.md](sprint-5/sprint-5-report.md) | [sprint-5-presentation.pptx](sprint-5/sprint-5-presentation.pptx) | https://youtu.be/0cw2YuDh3aU |
-| 6 | CptS 423 | 2026-11-01 to 2026-12-05 | [sprint-6-report.md](sprint-6/sprint-6-report.md) | [sprint-6-presentation.pptx](sprint-6/sprint-6-presentation.pptx) | [placeholder: unlisted YouTube link] |
+| 6 | CptS 423 | 2026-11-01 to 2026-12-05 | [sprint-6-report.md](sprint-6/sprint-6-report.md) | [sprint-6-presentation.pptx](sprint-6/sprint-6-presentation.pptx) | https://youtu.be/UGEZZ70wgG4 |
 
 Plan: [CptS 423 sprint 4-6 deliverables](plans/cpts423-sprint-4-6-deliverables.pdf) (goals, deliverables and
 owners; the sprint 5 and 6 dates above come from it).

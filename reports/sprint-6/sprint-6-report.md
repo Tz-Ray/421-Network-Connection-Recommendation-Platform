@@ -4,7 +4,7 @@ GitHub: https://github.com/Tz-Ray/421-Network-Connection-Recommendation-Platform
 
 ## YouTube link of Sprint 6 Video (Make this video unlisted)
 
-[placeholder: unlisted YouTube link]
+https://youtu.be/UGEZZ70wgG4
 
 ## What's New (User Facing)
 
